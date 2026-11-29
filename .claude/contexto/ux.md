@@ -1,7 +1,7 @@
 # Contexto UX — app de registro de tiro
 
 Memoria del agente `experto-ux`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-11-26 (versión 0.8.0).
+Última revisión: 2026-11-29 (versión 0.8.1).
 
 ## Usuario y uso
 
@@ -51,7 +51,7 @@ Navegación inferior fija de 76 px (`--alto-nav`) con 4 destinos, **Sesión**, *
   - Flechas por semana: últimas 12 (lunes a domingo), según la distancia y no el periodo; actual en oro; promedio de las semanas cerradas desde la primera sesión con su rótulo en un margen derecho propio; etiquetas cada 4 semanas, omitidas a menos de 4 de la actual; tabla `.oculto` y resumen en texto («Tu semana con más flechas de las últimas 12.» solo si hay semanas anteriores con flechas).
   - Vacíos: «Todavía no hay estadísticas…»; filtro sin sesiones: «Sin sesiones…» y «Ver todo el periodo» (foco al chip «Todo»).
 - **Ajustes**: tablero SESIONES / FLECHAS y «Guardadas solo en este teléfono.»; primera sección **Marcas de mira**: `h2.sec` + una fila resumen de 64 px (como las filas de la libreta, con chevron `flecha`): «Sin marcas» / «Guarda la elevación de cada distancia», «1 distancia» / «70 m», «N distancias» / «18 · 50 · 70 m» (leído «, 18, 50 y 70 metros»); `aria-haspopup="dialog"`, nombre por `aria-labelledby` (título de la sección + resumen); abre la libreta en la misma hoja inferior que la sesión, en vista lista y sin destacada; al cerrar, el foco vuelve a la fila; Apariencia: Color (Segmentado 2×2 con muestra; «Los colores de la diana no cambian.»), Modo, Contraste; Datos: «Exportar sesiones y marcas» / «Importar copia (CSV)», varios archivos a la vez sin duplicar sesiones ni distancias, de las marcas gana la más reciente, aviso «N marcas actualizadas» (o «…, las marcas no se pudieron guardar»); versión.
-- `Entrada.svelte`: animación de arranque (ver decisiones).
+- `Entrada.svelte`: animación de arranque (ver decisiones); se salta con un toque (al levantar el dedo) o con cualquier tecla (Enter/Espacio con `preventDefault`).
 
 ## Decisiones validadas por el usuario (no reabrir)
 
@@ -85,6 +85,7 @@ Navegación inferior fija de 76 px (`--alto-nav`) con 4 destinos, **Sesión**, *
 - Todas las casillas y teclas llevan borde 2px `on-surface` (separa la negra del fondo oscuro y la M del resto).
 - Fila elegida de la hoja con texto `on-surface` (con `--diana-tinta` en oscuro no llegaba a AA).
 - `prefers-reduced-motion` respetado en `Entrada`, `Aviso` y el pop de la tira.
+- Entrada se salta en `click` (al soltar), nunca en `pointerdown`, porque el clic del mismo toque caía en «Empezar sesión» y empezaba una sesión sin querer. Si la capa se retira sola (fin del fundido o respaldo) con el dedo apoyado, un oyente de captura se traga ese clic; se quita con el primer clic, con `pointercancel` o 500 ms después de soltar. «Empezar sesión» no tiene bloqueo propio. Toda capa que tape la app y se quite con un toque debe seguir este patrón.
 - Una capa con vistas internas (lista → editor) registra una `capa()` por vista: atrás retrocede una vista antes de cerrar.
 - Nunca `position: relative|static` en un `<dialog>` modal: en la capa superior se vuelve `absolute` y se descoloca con la página desplazada; el modal ya está posicionado.
 - Botones con repetición: el paso se da en `click` cuando no lo dio el puntero (teclado y lectores) y se repite con el puntero; no se deshabilitan mientras se mantienen pulsados.
@@ -100,6 +101,7 @@ Navegación inferior fija de 76 px (`--alto-nav`) con 4 destinos, **Sesión**, *
 - El rediseño 0.4.0 se revisó leyendo código, sin verlo renderizado: validarlo en el Pixel 8.
 - Validar en el Pixel 8 Grafito frente a la M (tira y hoja) y el borde de la lupa sobre los anillos negro y azul.
 - Validar en el Pixel 8, al sol, el mapa de calor (contorno y blanco de la zona de más impactos).
+- Validar en el Pixel 8 con Brave (PWA) que saltar la Entrada con toques rápidos, lentos y con dactilera no empieza sesiones (en Chromium con toques simulados: 0 de 10).
 - Validar en el Pixel 8, con Brave y dactilera, la perilla (vibración, arrastre circular a pleno sol) y la repetición de −/+.
 
 ## Historial de revisiones
@@ -114,3 +116,4 @@ Navegación inferior fija de 76 px (`--alto-nav`) con 4 destinos, **Sesión**, *
 - 2026-11-26 · fix/atras-vuelve-a-sesion (0.7.0) · atrás desde otra pestaña vuelve a Sesión (decisión del usuario), capa de fondo y foco en el destino; aprobado; corrige el pendiente que lo daba por hecho.
 - 2026-11-26 · feature/libreta-mira (0.8.0) · libreta de marcas de mira en el ⋮ de Registro y en Ajustes; aprobado con cambios tras corregir la posición del diálogo y el clic y la repetición de −/+.
 - 2026-11-26 · feature/libreta-mira · resumen de las marcas en Ajustes (decisión del usuario); aprobado.
+- 2026-11-29 · fix/entrada-clic-fantasma (0.8.1) · la animación de entrada se salta al soltar y un refuerzo de captura se traga el clic si la capa se va con el dedo apoyado; «Empezar sesión» sin bloqueo propio; aprobado; pendiente validar en el Pixel 8.

@@ -128,7 +128,9 @@
     style:--escala-inicial={ESCALA_INICIAL}
     style:--desplazamiento-inicial="{DESPLAZAMIENTO_INICIAL}px"
     onclick={terminar}
-    onpointerdown={(e) => e.isPrimary && (dedo = true)}
+    onpointerdown={(e) => {
+      if (e.isPrimary) dedo = true;
+    }}
     onpointerup={() => (dedo = false)}
     onpointercancel={() => (dedo = false)}
     onanimationend={(e) => e.target === e.currentTarget && terminar()}
