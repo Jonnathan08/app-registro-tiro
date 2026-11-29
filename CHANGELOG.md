@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.8.1 — 2026-11-29
+
+- Corrección: tocar la pantalla para saltar la animación de inicio ya no pulsa también «Empezar sesión» (empezaba una sesión sin querer). La animación se salta al levantar el dedo.
+
 ## 0.8.0 — 2026-11-26
 
 - **Libreta de marcas de mira**: la elevación de la mira y una nota para cada distancia, aparte de las sesiones. Se ajusta con una **perilla** (se gira con el dedo; también con − y + o escribiendo el valor), de 0 a 100 en pasos de 0,1. Durante la sesión se abre desde el menú ⋮ de Anotar, con la marca de la distancia en curso arriba; también se abre desde Ajustes, que muestra solo un resumen (cuántas distancias y cuáles). Borrar una marca pide confirmación.
