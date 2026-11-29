@@ -4,7 +4,7 @@
   // Animación de entrada: arranca idéntica a la pantalla de inicio que dibuja Android con
   // icono-512-mask-v2 (diana a color, pequeña y más arriba), se acerca y pasa a gris; dos flechas
   // fallan el centro, la tercera acierta y los colores se expanden anillo por anillo hacia afuera.
-  // Solo al abrir la app; un toque la salta.
+  // Solo al abrir la app; un toque (al levantar el dedo) o una tecla la salta.
   const animar = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let visible = $state(animar);
 
@@ -52,9 +52,40 @@
     colorBarraSistema();
   }
 
+  // El salto va en el click (al levantar el dedo), nunca en pointerdown: si la capa desaparece al apoyar, el
+  // click de ese mismo toque cae en lo que hay debajo («Empezar sesión»).
+  // Si la capa se va sola (fin del fundido o el respaldo) con el dedo apoyado, se traga ese click.
+  let dedo = false;
+  function evitarClicFantasma() {
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const tragar = (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      quitar();
+    };
+    const alSoltar = () => (espera = setTimeout(quitar, 500));
+    function quitar() {
+      clearTimeout(espera);
+      removeEventListener('click', tragar, true);
+      removeEventListener('pointerup', alSoltar, true);
+      removeEventListener('pointercancel', quitar, true);
+    }
+    addEventListener('click', tragar, true);
+    addEventListener('pointerup', alSoltar, { capture: true, once: true });
+    addEventListener('pointercancel', quitar, true);
+  }
+
   function terminar() {
+    if (!visible) return;
+    if (dedo) evitarClicFantasma();
     visible = false;
     mostrarApp();
+  }
+
+  // Enter o Espacio saltan sin activar nada que tuviera el foco
+  function alTeclear(e: KeyboardEvent) {
+    if (e.key === 'Enter' || e.key === ' ') e.preventDefault();
+    terminar();
   }
 
   $effect(() => {
@@ -62,7 +93,7 @@
     // Respaldo por si animationend no llega (pestaña en segundo plano, etc.)
     const t = setTimeout(terminar, SALIDA + 1500);
     const salida = setTimeout(mostrarApp, SALIDA);
-    addEventListener('keydown', terminar, { once: true });
+    addEventListener('keydown', alTeclear, { once: true });
 
     const desde = performance.now();
     let alto = innerHeight;
@@ -82,7 +113,7 @@
       clearTimeout(t);
       clearTimeout(salida);
       cancelAnimationFrame(cuadro);
-      removeEventListener('keydown', terminar);
+      removeEventListener('keydown', alTeclear);
     };
   });
 </script>
@@ -96,7 +127,12 @@
     style:--acercar="{ACERCAR}ms"
     style:--escala-inicial={ESCALA_INICIAL}
     style:--desplazamiento-inicial="{DESPLAZAMIENTO_INICIAL}px"
-    onpointerdown={terminar}
+    onclick={terminar}
+    onpointerdown={(e) => {
+      if (e.isPrimary) dedo = true;
+    }}
+    onpointerup={() => (dedo = false)}
+    onpointercancel={() => (dedo = false)}
     onanimationend={(e) => e.target === e.currentTarget && terminar()}
   >
     <svg viewBox="-40 -40 592 592" class:oculta={!estable}>

@@ -1,7 +1,7 @@
 # Contexto de programación — app de registro de tiro
 
 Memoria del agente `experto-programador`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-11-26 (versión 0.8.0).
+Última revisión: 2026-11-29 (versión 0.8.1).
 
 ## Pila
 
@@ -103,6 +103,9 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - Navegación: 4 destinos, etiquetas a 13 px con interletra 0,8 y `nowrap`; atrás en Historial, Estadísticas o
   Ajustes (sin capas) vuelve a Sesión y pone el foco en su destino de la navegación; en Sesión sale de la app
   (decisión del usuario, 2026-11-26).
+- Capas que se cierran con un toque (Entrada): cerrar en `click`, nunca en `pointerdown`, para que el clic del gesto no caiga
+  en lo que hay debajo; si se cierran solas con el dedo apoyado (marca `dedo` con `isPrimary`), tragar el siguiente
+  `click` en fase de captura hasta 500 ms después del `pointerup`. Enter y Espacio llevan `preventDefault` al saltar.
 - La importación admite varios archivos: quitar los repetidos (por id de sesión y por distancia) antes de mezclarlos con
   el estado; las marcas se guardan con su propio try/catch.
 - Botones de repetición (−/+ de la Perilla): el paso en `pointerdown` con una marca `pulsado` que consume el `click` de
@@ -184,3 +187,4 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - 2026-11-26 · fix/atras-vuelve-a-sesion · aprobado · capa de fondo en `atras.ts` para que atrás vuelva a Sesión desde los otros destinos; el orden de la pila no depende del de los efectos (`terminar()` abre Detalle y cambia de pestaña a la vez).
 - 2026-11-26 · feature/libreta-mira · aprobado · libreta de marcas en IndexedDB v2 y CSV aparte, con perilla SVG; segunda vuelta: sesiones y distancias repetidas entre varios archivos importados, −/+ con pointerdown y clic accesible.
 - 2026-11-26 · feature/libreta-mira (fila resumen en Ajustes) · aprobado · Ajustes abre la misma libreta que la sesión desde una fila resumen; se quitan el modo de solo editor de LibretaMira y `conCapa` de EditarMarca.
+- 2026-11-29 · fix/entrada-clic-fantasma · aprobado · la Entrada se salta en `click` y traga el clic fantasma si se va sola con el dedo apoyado; con emulación táctil se pasó de 10/10 sesiones no deseadas a 0/10 (0.8.1).
