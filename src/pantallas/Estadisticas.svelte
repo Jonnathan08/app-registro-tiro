@@ -10,6 +10,7 @@
   import Icono from '../componentes/Icono.svelte';
   import MapaCalor from '../componentes/MapaCalor.svelte';
   import Marcador, { type Cifra } from '../componentes/Marcador.svelte';
+  import Medallas from '../componentes/Medallas.svelte';
   import { describir, describirLeido, densidad, maximo, MIN_CALOR, puntosNormalizados } from '../lib/calor';
   import {
     conteoZonas,
@@ -26,6 +27,7 @@
   } from '../lib/estadisticas';
   import { estado } from '../lib/estado.svelte';
   import { dosDecimales, fechaCorta, fechaLarga, porcentaje } from '../lib/formato';
+  import { medallas } from '../lib/medallas';
   import { mediaPuntos, todasLasFlechas } from '../lib/modelo';
   import { gruposProgreso } from '../lib/progreso';
 
@@ -152,6 +154,18 @@
     await tick();
     document.querySelector<HTMLElement>('[data-periodo="todo"]')?.focus();
   }
+
+  // ---- Medallas: todo el historial, sin filtros ----
+  const estadoMedallas = $derived(medallas(estado.historial));
+  let tituloMedallas = $state<HTMLElement>();
+  // «Ver» en el aviso de nivel nuevo: la sección a la vista, con el foco en su título
+  $effect(() => {
+    // Se consume siempre, aunque la sección no esté: si no, una visita posterior saltaría sola
+    if (!estado.verMedallas) return;
+    estado.verMedallas = false;
+    tituloMedallas?.scrollIntoView({ block: 'start' });
+    tituloMedallas?.focus({ preventScroll: true });
+  });
 </script>
 
 <Barra titulo="Estadísticas" subtitulo={grupos.length ? resumenFiltro : undefined} fija />
@@ -161,7 +175,8 @@
     <Icono nombre="estadisticas" clase="grande" />
     <h2 class="sec">Todavía no hay estadísticas</h2>
     <p class="t-body-s">
-      Cuando guardes tu primera sesión verás aquí tus récords, tu agrupación y cuántas flechas tiras cada semana.
+      Cuando guardes tu primera sesión verás aquí tus récords, tu agrupación, cuántas flechas tiras cada semana y tus
+      medallas.
     </p>
   </div>
 {:else}
@@ -347,6 +362,14 @@
         {textoSemanas}
       </p>
     </section>
+
+    <section aria-labelledby="t-medallas">
+      <h2 id="t-medallas" class="sec" tabindex="-1" bind:this={tituloMedallas}>Medallas</h2>
+      <p class="t-body-s">
+        Con todo tu historial: los filtros de arriba no las cambian. Cuentan las sesiones guardadas.
+      </p>
+      <Medallas lista={estadoMedallas} />
+    </section>
   </div>
 {/if}
 
@@ -393,6 +416,13 @@
   }
   section h2.sec {
     margin: 0;
+  }
+  /* Destino de «Ver» en el aviso de nivel nuevo: que no quede bajo la barra fija */
+  #t-medallas {
+    scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 72px);
+  }
+  #t-medallas:focus {
+    outline: none;
   }
   p {
     margin: 0;

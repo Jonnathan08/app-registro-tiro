@@ -12,6 +12,11 @@ const pct = new Intl.NumberFormat('es', { style: 'percent', minimumFractionDigit
 
 /** Proporción como porcentaje con un decimal: 0,806 → «80,6 %» */
 export const porcentaje = (v: number) => pct.format(v);
+/**
+ * Entero no negativo (un recuento) con los miles separados por un espacio fino que no corta línea (U+202F), también con 4 cifras:
+ * 2000 → «2 000». Intl con 'es' daría «2000» y «15.000».
+ */
+export const entero = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
 /** Número con dos decimales: 8,25 */
 export const dosDecimales = (v: number) => dec.format(v);
 /** Fecha ISO completa con hora: «domingo, 4 de octubre de 2026, 11:30» */

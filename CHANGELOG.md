@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.9.0 — 2026-12-01
+
+- **Medallas** en Estadísticas: cinco logros de todo tu historial (Carcaj sin fondo, Fiel a la línea, Ojo de halcón, Sin descanso y Las grandes ligas), cada uno con cinco niveles de material, de Plástico a Oro. Cada medalla muestra cuánto falta para el siguiente nivel y, al tocarla, sus cinco umbrales. Al terminar una sesión que sube un nivel, el aviso lo dice, con «Ver» para ir a las medallas.
+
 ## 0.8.1 — 2026-11-29
 
 - Corrección: tocar la pantalla para saltar la animación de inicio ya no pulsa también «Empezar sesión» (empezaba una sesión sin querer). La animación se salta al levantar el dedo.

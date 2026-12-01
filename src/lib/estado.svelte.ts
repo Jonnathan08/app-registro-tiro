@@ -1,4 +1,5 @@
 import * as almacen from './almacen';
+import { medallas, subidas, textoGuardada } from './medallas';
 import { fusionar, ordenarMarcas, validarMarca, type MarcaMira } from './mira';
 import {
   nuevaSesion,
@@ -20,6 +21,8 @@ export interface Aviso {
   n: number;
   /** `etiqueta` es el nombre para el lector de pantalla si `texto` no basta. */
   accion?: { texto: string; etiqueta?: string; hacer: () => void };
+  /** Milisegundos en pantalla, para un texto largo; por defecto, 3 s (5 s con acción). */
+  duracion?: number;
 }
 
 const CLAVE_CONFIG = 'registro-tiro:ultima-config';
@@ -40,6 +43,8 @@ class Estado {
   /** Libreta de marcas de mira, ordenada por distancia; independiente de las sesiones. */
   marcas = $state<MarcaMira[]>([]);
   aviso = $state<Aviso | null>(null);
+  /** Pedido de llevar la vista a la sección Medallas de Estadísticas (desde el aviso); la pantalla lo consume. */
+  verMedallas = $state(false);
   config = $state<Configuracion>(leerConfig());
   cargado = $state(false);
   /** Error al abrir el almacenamiento: la app no puede funcionar sin él. */
@@ -60,8 +65,8 @@ class Estado {
     }
   }
 
-  avisar(texto: string, accion?: Aviso['accion']) {
-    this.aviso = { texto, n: (this.aviso?.n ?? 0) + 1, accion };
+  avisar(texto: string, accion?: Aviso['accion'], duracion?: number) {
+    this.aviso = { texto, n: (this.aviso?.n ?? 0) + 1, accion, duracion };
   }
 
   /** Guarda la sesión activa. Si falla, avisa y devuelve false (lo hecho sigue en pantalla). */
@@ -157,11 +162,31 @@ class Estado {
       return;
     }
     const plano = $state.snapshot(s);
+    const antes = medallas(this.historial);
     this.historial = [plano, ...this.historial];
+    const nuevas = subidas(antes, medallas(this.historial));
     this.activa = null;
     this.detalle = plano;
     this.pantalla = 'historial';
-    this.avisar('Sesión guardada');
+    // Un solo aviso: dos seguidos se pisan
+    this.avisar(
+      textoGuardada(nuevas),
+      nuevas.length
+        ? {
+            texto: 'Ver',
+            etiqueta: 'Ver medallas',
+            hacer: () => {
+              // Si ya empezó otra sesión, no se le cambia la pantalla
+              if (this.activa) return;
+              this.detalle = null;
+              this.pantalla = 'estadisticas';
+              this.verMedallas = true;
+            },
+          }
+        : undefined,
+      // Con nivel nuevo el texto ocupa hasta tres líneas: más tiempo para leerlo (WCAG 2.2.1)
+      nuevas.length ? 8000 : undefined,
+    );
   }
 
   /**
