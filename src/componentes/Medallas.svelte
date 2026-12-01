@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { capa } from '../lib/atras';
   import { MIN_FLECHAS_SESION } from '../lib/estadisticas';
   import { entero } from '../lib/formato';
@@ -37,7 +37,7 @@
     if (!abierta || !dlg) return;
     dlg.showModal();
     // showModal enfoca «Cerrar», al pie: se empieza por el título, con la hoja arriba
-    titulo?.focus();
+    untrack(() => titulo?.focus());
     // El botón atrás de Android la cierra
     return capa(() => dlg?.close());
   });

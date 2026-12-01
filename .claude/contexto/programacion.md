@@ -29,6 +29,11 @@ src/componentes/          piezas reutilizables (Barra, Marcador, Diana, DianaRon
                           editor vuelve a la lista. EditarMarca: copia local, «Guardar» deshabilitado sin cambios (abrir
                           y cerrar no cambia la fecha), texto de la elevación con un binding de función; registra
                           siempre su capa. ListaMarcas solo dentro de LibretaMira.
+                          Medallas: filas-botón + hoja <dialog> con capa(), cierre con click fuera de su rectángulo,
+                          foco al título tras showModal (untrack) y de vuelta a la fila; snippet `cifra` = cifra
+                          visible con U+202F (aria-hidden) + gemela .oculto sin separador. Medalla: arte «propuesta E»
+                          en SVG con colores fijos dentro, como la diana, sin tokens (decisión del usuario 2026-12-01);
+                          generado desde los SVG del diseñador (aro por nivel 0..5 + pictograma por medalla).
                           MapaCalor: diana en grises (SVG) + canvas del mapa + SVG de líneas, centro e impactos
                           (con menos de MIN_CALOR); recibe dens ya calculada; redibuja solo con datos o ancho
                           franja del tablero = bloques hermanos: Barra (variante pantalla|contexto, children opcional
@@ -53,7 +58,8 @@ src/lib/                  lógica sin interfaz, con pruebas al lado
   exportar.ts/importar.ts CSV RFC 4180 de ida y vuelta (una fila por flecha); marcas en archivo aparte (COLUMNAS_MIRA,
                           marcasACSV); compartirVarios (compartir es su envoltorio); tipoCSV distingue los formatos
                           por sesion_id; deCSVMira y deArchivo; deCSV no cambia
-  formato.ts, tema.ts     Intl en español (fechaMedia: «26 nov 2026»); tema: modo, contraste y paleta en localStorage (PALETAS; data-paleta en
+  formato.ts, tema.ts     Intl en español (fechaMedia: «26 nov 2026»; entero() separa miles con U+202F también en 4
+                          cifras, por regex: Intl 'es' da «2000» y «15.000»); tema: modo, contraste y paleta en localStorage (PALETAS; data-paleta en
                           <html>, siempre presente; petroleo por defecto)
   atras.ts                botón atrás de Android por capas: una sola entrada propia en history, contador `ignorar`,
                           scrollRestoration='manual'; `capa(cerrar)` se usa como limpieza de un $effect;
@@ -66,6 +72,12 @@ src/lib/                  lógica sin interfaz, con pruebas al lado
                           guardada ≥3; más X y más 10+X; empate: la más antigua), conteoZonas (12 filas X,10…1,M),
                           flechasPorSemana (lunes a domingo en hora local, con setDate), promedioSemanal (semanas
                           cerradas desde la primera sesión)
+  medallas.ts             tabla declarativa MEDALLAS (5 medallas, 5 niveles Plástico→Oro, umbrales del usuario);
+                          acumulados en una pasada (solo sesiones terminadas con flechas; días distintos en hora
+                          local; fecha no válida sin día pero con flechas; fechas futuras cuentan; distancia máxima
+                          con ≥ MIN_FLECHAS_SESION; umbral con ≥); fraccion = valor / siguiente (desde 0, sin
+                          `anterior`); subidas compara antes y después en terminar(); textoGuardada arma el único
+                          aviso. Nada persistido: al borrar bajan y al importar suben, sin aviso
   calor.ts                puntos normalizados por radio de diana (1 = borde del anillo 1); densidad n×n de -1 a 1
                           con reparto bilineal + gaussiana separable (σ 0,065), sin M; colorCalor con PARADAS = hex
                           de --diana-* (calor.test lo comprueba) y alfa en rampa suave desde UMBRAL_CALOR;
@@ -85,6 +97,8 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 
 - Código, nombres, comentarios, commits y textos de la interfaz **en español** (sin tildes en identificadores).
 - Comentarios breves que explican el porqué; JSDoc `/** */` en funciones exportadas de `lib/` cuando no son obvias.
+- Un solo `estado.avisar(texto, accion?, duracion?)` por acción: varios mensajes se combinan en un texto (dos seguidos se pisan). Duración por defecto 3 s, 5 s con acción; 8 s al terminar con nivel nuevo de medalla.
+- «Ver» del aviso de medallas: `estado.verMedallas` es un pedido de un solo uso que Estadísticas consume siempre en un `$effect` (única excepción a «sin efectos que escriban estado»).
 - Errores de almacenamiento: `console.error` + `estado.avisar(...)` y devolver `false`; nunca perder lo que está en pantalla. La sesión no pasa al historial si no se pudo guardar.
 - Entradas externas siempre validadas: `validarConfig`, `leerAjustes`, `importar.ts` (cada campo inválido toma el defecto o se rechaza la fila).
 - Cambios de formato de datos: subir `VERSION_DATOS` en `modelo.ts`, añadir el paso en `migrar()`, prueba en `modelo.test.ts`, actualizar la tabla del CSV en README.
@@ -152,19 +166,18 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - Carrera de `revisar()`: si se toca Sesión y otro destino, o se pulsa atrás, antes de que llegue el `popstate` del
   `back()` interno (unos pocos ms), atrás puede quedarse una vez en Sesión en vez de salir. Comprobado en Chromium:
   solo ocurre a 0 ms (2026-11-26).
-- `npm audit` completo: 9 moderados y 14 altas solo en herramientas de desarrollo y compilación (las altas por
-  GHSA-fc5q-39xc-vjpf, `picomatch` <=4.0.7, sin versión corregida a 2026-11-17, vía vite, vitest, svelte-check y
-  vite-plugin-pwa); `--omit=dev` da 0. Por decisión del usuario (2026-11-17) el CI solo bloquea por altas sin dev y por
+- `npm audit` completo: 12 moderadas y 0 altas a 2026-12-01 (de `glob` y `minimatch`, solo desarrollo; antes 9
+  moderadas y 14 altas por GHSA-fc5q-39xc-vjpf en `picomatch`, que sigue en 4.0.7 pero ya no sale en la auditoría);
+  `--omit=dev` da 0. Por decisión del usuario (2026-11-17) el CI solo bloquea por altas sin dev y por
   críticas en todo; las altas de desarrollo quedan como aviso. Una alta real en una herramienta de compilación ya no
   detiene la publicación.
 
 ## Pendientes y deuda conocida
 
-- Actualizar `picomatch` por vulnerabilidad (GHSA-fc5q-39xc-vjpf, ReDoS) en cuanto salga la 4.0.8 o posterior: `npm update`,
-  comprobar que `npm audit --audit-level=high` queda limpio y preguntar al usuario si el CI vuelve a bloquear por la
-  auditoría completa en alto.
-- Paquete JS en 56,9 kB gzip (0.8.0): lo siguiente es cargar Estadísticas o la libreta con `import()`, en un cambio
-  aparte.
+- `npm audit --audit-level=high` ya sale limpio (2026-12-01, `picomatch` 4.0.7): preguntar al usuario si el CI vuelve a
+  bloquear por la auditoría completa en alto.
+- Paquete JS en 62,75 kB gzip (0.9.0; +5,3 kB por el arte de las medallas): lo siguiente es cargar Estadísticas (que
+  incluye Medalla y Medallas) con `import()`, en un cambio aparte.
 - El gráfico de semanas de Estadísticas es propio (no usa Grafico): si aparece otro gráfico de barras desde cero,
   valorar unificarlos.
 - La cabecera de `tema.css` cita `docs/material-theme.zip`, que no existe en el repositorio.
@@ -188,3 +201,5 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - 2026-11-26 · feature/libreta-mira · aprobado · libreta de marcas en IndexedDB v2 y CSV aparte, con perilla SVG; segunda vuelta: sesiones y distancias repetidas entre varios archivos importados, −/+ con pointerdown y clic accesible.
 - 2026-11-26 · feature/libreta-mira (fila resumen en Ajustes) · aprobado · Ajustes abre la misma libreta que la sesión desde una fila resumen; se quitan el modo de solo editor de LibretaMira y `conCapa` de EditarMarca.
 - 2026-11-29 · fix/entrada-clic-fantasma · aprobado · la Entrada se salta en `click` y traga el clic fantasma si se va sola con el dedo apoyado; con emulación táctil se pasó de 10/10 sesiones no deseadas a 0/10 (0.8.1).
+- 2026-12-01 · feature/medallas · aprobado con cambios · medallas derivadas del historial sin persistir, aviso único con «Ver» y arte SVG fijo; +5,3 kB gzip, a recuperar cargando Estadísticas con `import()` (0.9.0).
+- 2026-12-01 · feature/medallas (2.ª vuelta) · aprobado · aviso con duración opcional (8 s con nivel nuevo), cifras leídas sin separador, foco en el título de la hoja (con `untrack`); prueba del fallo al guardar al terminar.
