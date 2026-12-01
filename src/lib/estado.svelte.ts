@@ -21,6 +21,8 @@ export interface Aviso {
   n: number;
   /** `etiqueta` es el nombre para el lector de pantalla si `texto` no basta. */
   accion?: { texto: string; etiqueta?: string; hacer: () => void };
+  /** Milisegundos en pantalla, para un texto largo; por defecto, 3 s (5 s con acción). */
+  duracion?: number;
 }
 
 const CLAVE_CONFIG = 'registro-tiro:ultima-config';
@@ -63,8 +65,8 @@ class Estado {
     }
   }
 
-  avisar(texto: string, accion?: Aviso['accion']) {
-    this.aviso = { texto, n: (this.aviso?.n ?? 0) + 1, accion };
+  avisar(texto: string, accion?: Aviso['accion'], duracion?: number) {
+    this.aviso = { texto, n: (this.aviso?.n ?? 0) + 1, accion, duracion };
   }
 
   /** Guarda la sesión activa. Si falla, avisa y devuelve false (lo hecho sigue en pantalla). */
@@ -182,6 +184,8 @@ class Estado {
             },
           }
         : undefined,
+      // Con nivel nuevo el texto ocupa hasta tres líneas: más tiempo para leerlo (WCAG 2.2.1)
+      nuevas.length ? 8000 : undefined,
     );
   }
 

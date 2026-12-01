@@ -232,6 +232,7 @@ describe('medallas al terminar', () => {
       'Sesión guardada. Nuevos niveles: Plástico en Fiel a la línea y Plástico en Sin descanso',
     );
     expect(estado.aviso?.accion?.etiqueta).toBe('Ver medallas');
+    expect(estado.aviso?.duracion).toBe(8000);
     estado.aviso?.accion?.hacer();
     expect(estado.pantalla).toBe('estadisticas');
     expect(estado.detalle).toBeNull();
@@ -245,6 +246,19 @@ describe('medallas al terminar', () => {
     await estado.terminar();
     expect(estado.aviso?.texto).toBe('Sesión guardada');
     expect(estado.aviso?.accion).toBeUndefined();
+    expect(estado.aviso?.duracion).toBeUndefined();
+  });
+
+  it('si no se puede guardar, no hay aviso de medalla y el historial no cambia', async () => {
+    estado.historial = [1, 2, 3, 4].map(terminada);
+    await estado.empezar(abierto);
+    await estado.marcar(f(9));
+    vi.mocked(almacen.guardar).mockRejectedValueOnce(new Error('cuota'));
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+    await estado.terminar();
+    expect(estado.historial).toHaveLength(4);
+    expect(estado.activa).not.toBeNull();
+    expect(estado.aviso?.texto).toBe('No se pudo guardar. Revisa el espacio libre del teléfono.');
   });
 
   it('«Ver» no hace nada si ya se empezó otra sesión', async () => {

@@ -3,27 +3,30 @@
   import { capa } from '../lib/atras';
   import { MIN_FLECHAS_SESION } from '../lib/estadisticas';
   import { entero } from '../lib/formato';
-  import { nombreNivel, type EstadoMedalla, type IdMedalla } from '../lib/medallas';
+  import { NIVELES, nombreNivel, type EstadoMedalla, type IdMedalla } from '../lib/medallas';
   import Icono from './Icono.svelte';
   import Medalla from './Medalla.svelte';
 
   // Sección «Medallas» de Estadísticas: una fila-botón por medalla y, al tocarla, una hoja con su escalera de niveles.
   let { lista }: { lista: EstadoMedalla[] } = $props();
 
-  const MAX = 5;
+  const MAX = NIVELES.length;
   // Con espacios en los bordes del <span>: escritos como texto, Svelte los quita
   const MAXIMO = ' · nivel máximo',
     BARRA = ' / ',
-    DE = ' de ';
+    DE = ' de ',
+    COMA = ',';
   let abierta = $state<IdMedalla | null>(null);
   const elegida = $derived(lista.find((e) => e.medalla.id === abierta) ?? null);
 
   const esDistancia = (e: EstadoMedalla) => e.medalla.unidad === 'm';
-  const cifra = (v: number, e: EstadoMedalla) => (esDistancia(e) ? `${v} m` : `${entero(v)} ${e.medalla.unidad}`);
+  const unidad = (e: EstadoMedalla) => ` ${e.medalla.unidad}`;
+  // Termina en punto: pausa antes de las cifras para el lector
   const nivelLeido = (e: EstadoMedalla) =>
-    e.nivel === 0 ? ', ningún nivel todavía' : e.nivel === MAX ? ', nivel máximo' : `, nivel ${e.nivel} de ${MAX}`;
+    e.nivel === 0 ? ', ningún nivel todavía.' : e.nivel === MAX ? ', nivel máximo.' : `, nivel ${e.nivel} de ${MAX}.`;
 
   let dlg = $state<HTMLDialogElement>();
+  let titulo = $state<HTMLElement>();
   let origen: HTMLElement | null = null;
 
   function abrir(e: EstadoMedalla, boton: HTMLElement) {
@@ -33,6 +36,8 @@
   $effect(() => {
     if (!abierta || !dlg) return;
     dlg.showModal();
+    // showModal enfoca «Cerrar», al pie: se empieza por el título, con la hoja arriba
+    titulo?.focus();
     // El botón atrás de Android la cierra
     return capa(() => dlg?.close());
   });
@@ -49,6 +54,10 @@
   }
 </script>
 
+<!-- Cifra con espacio fino para la vista y sin él para el lector (que podría partirla en dos números) -->
+{#snippet cifra(v: number, e: EstadoMedalla)}<span aria-hidden="true">{entero(v)}</span><span class="oculto">{v}</span
+  >{unidad(e)}{/snippet}
+
 <ul class="medallas" aria-labelledby="t-medallas">
   {#each lista as e (e.medalla.id)}
     <li>
@@ -60,7 +69,7 @@
           </span>
         </span>
         <span class="texto">
-          <span class="t-title-m nombre">{e.medalla.nombre}</span>
+          <span class="t-title-m nombre">{e.medalla.nombre}<span class="oculto">{COMA}</span></span>
           <span class="t-rotulo nivel"
             >{nombreNivel(e.nivel)}{#if e.nivel === MAX}<span aria-hidden="true">{MAXIMO}</span>{/if}<span
               class="oculto">{nivelLeido(e)}</span
@@ -81,12 +90,11 @@
                 Tu mayor: {e.valor} m · para {nombreNivel(e.nivel + 1)}: {e.siguiente} m
               {/if}
             {:else if e.siguiente === null}
-              {cifra(e.valor, e)}
+              {@render cifra(e.valor, e)}
             {:else}
-              {entero(e.valor)}<span aria-hidden="true">{BARRA}</span><span class="oculto">{DE}</span>{cifra(
-                e.siguiente,
-                e,
-              )} para {nombreNivel(e.nivel + 1)}
+              <span aria-hidden="true">{entero(e.valor)}</span><span class="oculto">{e.valor}</span><span
+                aria-hidden="true">{BARRA}</span
+              ><span class="oculto">{DE}</span>{@render cifra(e.siguiente, e)} para {nombreNivel(e.nivel + 1)}
             {/if}
           </span>
         </span>
@@ -101,11 +109,11 @@
   <dialog bind:this={dlg} class="hoja-inferior" aria-labelledby="t-medalla" onclose={alCerrar} onclick={tocarFondo}>
     <div class="cabeza">
       <span aria-hidden="true"><Medalla id={e.medalla.id} nivel={e.nivel} tam={96} /></span>
-      <h2 id="t-medalla" class="t-titulo-tablero">{e.medalla.nombre}</h2>
+      <h2 id="t-medalla" class="t-titulo-tablero" tabindex="-1" bind:this={titulo}>{e.medalla.nombre}</h2>
       <p class="t-rotulo nivel">
-        {nombreNivel(e.nivel)}{#if e.nivel}<span aria-hidden="true">{` · nivel ${e.nivel} de ${MAX}`}</span>{/if}<span
-          class="oculto">{nivelLeido(e)}</span
-        >
+        {nombreNivel(e.nivel)}{#if e.nivel}<span aria-hidden="true"
+            >{e.nivel === MAX ? MAXIMO : ` · nivel ${e.nivel} de ${MAX}`}</span
+          >{/if}<span class="oculto">{nivelLeido(e)}</span>
       </p>
       <p class="t-body-s">{e.medalla.criterio}</p>
     </div>
@@ -115,13 +123,15 @@
           <span aria-hidden="true"><Medalla id={e.medalla.id} nivel={i + 1} tam={32} /></span>
           <span class="paso">
             <span class="t-title-m">{nombreNivel(i + 1)}</span>
-            <span class="t-body-s num">{cifra(u, e)}</span>
+            <span class="t-body-s num">
+              {#if esDistancia(e)}{u} m{:else}{@render cifra(u, e)}{/if}
+            </span>
           </span>
           <span class="t-body-s num">
             {#if i < e.nivel}
               Conseguido
             {:else if i === e.nivel}
-              {esDistancia(e) ? `Te falta tirar a ${u} m` : `Te faltan ${entero(u - e.valor)}`}
+              {#if esDistancia(e)}Te falta tirar a {u} m{:else}Te faltan {@render cifra(u - e.valor, e)}{/if}
             {/if}
           </span>
         </li>
@@ -226,6 +236,9 @@
   }
   .cabeza h2 {
     margin-top: 4px;
+  }
+  .cabeza h2:focus {
+    outline: none;
   }
   .escalera {
     list-style: none;

@@ -8,7 +8,7 @@
   let pausado = false; // con el foco o el dedo encima no se va (WCAG 2.2.1)
 
   // Con acción dura más, para que dé tiempo a tocarla
-  const duracion = () => (estado.aviso?.accion ? 5000 : 3000);
+  const duracion = () => estado.aviso?.duracion ?? (estado.aviso?.accion ? 5000 : 3000);
   function programar() {
     clearTimeout(temporizador);
     if (!pausado) temporizador = setTimeout(ocultar, duracion());

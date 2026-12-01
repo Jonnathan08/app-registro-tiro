@@ -9,8 +9,8 @@
   import Barra from '../componentes/Barra.svelte';
   import Icono from '../componentes/Icono.svelte';
   import MapaCalor from '../componentes/MapaCalor.svelte';
-  import Medallas from '../componentes/Medallas.svelte';
   import Marcador, { type Cifra } from '../componentes/Marcador.svelte';
+  import Medallas from '../componentes/Medallas.svelte';
   import { describir, describirLeido, densidad, maximo, MIN_CALOR, puntosNormalizados } from '../lib/calor';
   import {
     conteoZonas,
@@ -27,8 +27,8 @@
   } from '../lib/estadisticas';
   import { estado } from '../lib/estado.svelte';
   import { dosDecimales, fechaCorta, fechaLarga, porcentaje } from '../lib/formato';
-  import { mediaPuntos, todasLasFlechas } from '../lib/modelo';
   import { medallas } from '../lib/medallas';
+  import { mediaPuntos, todasLasFlechas } from '../lib/modelo';
   import { gruposProgreso } from '../lib/progreso';
 
   const ahora = new Date();
@@ -160,10 +160,11 @@
   let tituloMedallas = $state<HTMLElement>();
   // «Ver» en el aviso de nivel nuevo: la sección a la vista, con el foco en su título
   $effect(() => {
-    if (!estado.verMedallas || !tituloMedallas) return;
+    // Se consume siempre, aunque la sección no esté: si no, una visita posterior saltaría sola
+    if (!estado.verMedallas) return;
     estado.verMedallas = false;
-    tituloMedallas.scrollIntoView({ block: 'start' });
-    tituloMedallas.focus({ preventScroll: true });
+    tituloMedallas?.scrollIntoView({ block: 'start' });
+    tituloMedallas?.focus({ preventScroll: true });
   });
 </script>
 

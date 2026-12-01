@@ -120,8 +120,6 @@ export interface EstadoMedalla {
   valor: number;
   /** 0 = sin nivel; 1..5 = Plástico..Oro. */
   nivel: number;
-  /** Umbral del nivel alcanzado (0 sin nivel). */
-  anterior: number;
   /** Umbral del nivel siguiente; null en Oro. */
   siguiente: number | null;
   /** Avance de 0 a 1 hacia el siguiente umbral, desde 0 (como el texto «actual / siguiente»); 1 en Oro. */
@@ -141,7 +139,6 @@ export function medallas(historial: Sesion[]): EstadoMedalla[] {
       medalla,
       valor,
       nivel,
-      anterior: nivel ? medalla.umbrales[nivel - 1] : 0,
       siguiente,
       fraccion: siguiente === null ? 1 : Math.min(1, Math.max(0, valor / siguiente)),
     };

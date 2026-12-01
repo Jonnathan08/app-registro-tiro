@@ -63,17 +63,17 @@ describe('medallas', () => {
 
   it('historial vacío: todo sin nivel, sin NaN', () => {
     for (const e of medallas([])) {
-      expect(e).toMatchObject({ valor: 0, nivel: 0, anterior: 0, fraccion: 0 });
+      expect(e).toMatchObject({ valor: 0, nivel: 0, fraccion: 0 });
       expect(e.siguiente).toBe(e.medalla.umbrales[0]);
     }
   });
-  it('a mitad de tramo: umbral alcanzado, siguiente y avance desde 0 hasta el siguiente', () => {
+  it('a mitad de tramo: siguiente y avance desde 0 hasta el siguiente', () => {
     const e = de([sesion(DIA, 1000)], 'carcaj');
-    expect(e).toMatchObject({ valor: 1000, nivel: 1, anterior: 500, siguiente: 2000, fraccion: 0.5 });
+    expect(e).toMatchObject({ valor: 1000, nivel: 1, siguiente: 2000, fraccion: 0.5 });
   });
   it('en Oro no hay siguiente y la barra va llena', () => {
     const e = de([sesion(DIA, 36, { distanciaM: 90 })], 'ligas');
-    expect(e).toMatchObject({ nivel: 5, anterior: 70, siguiente: null, fraccion: 1 });
+    expect(e).toMatchObject({ nivel: 5, siguiente: null, fraccion: 1 });
   });
   it('Las grandes ligas: 36 flechas a 25 m dan Plástico; una sesión a 15 m, nada', () => {
     expect(de([sesion(DIA, 36, { distanciaM: 25 })], 'ligas')).toMatchObject({ valor: 25, nivel: 1 });
