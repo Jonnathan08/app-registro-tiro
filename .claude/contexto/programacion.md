@@ -1,7 +1,7 @@
 # Contexto de programación — app de registro de tiro
 
 Memoria del agente `experto-programador`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-11-29 (versión 0.8.1).
+Última revisión: 2026-12-01 (versión 0.9.0).
 
 ## Pila
 
@@ -167,15 +167,17 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
   `back()` interno (unos pocos ms), atrás puede quedarse una vez en Sesión en vez de salir. Comprobado en Chromium:
   solo ocurre a 0 ms (2026-11-26).
 - `npm audit` completo: 12 moderadas y 0 altas a 2026-12-01 (de `glob` y `minimatch`, solo desarrollo; antes 9
-  moderadas y 14 altas por GHSA-fc5q-39xc-vjpf en `picomatch`, que sigue en 4.0.7 pero ya no sale en la auditoría);
+  moderadas y 14 altas por GHSA-fc5q-39xc-vjpf en `picomatch`; el lockfile sigue en 4.0.7 y la auditoría ya no lo
+  marca: cambió la base de avisos, no el paquete, sin comprobar si el aviso se retiró o se corrigió su rango);
   `--omit=dev` da 0. Por decisión del usuario (2026-11-17) el CI solo bloquea por altas sin dev y por
   críticas en todo; las altas de desarrollo quedan como aviso. Una alta real en una herramienta de compilación ya no
   detiene la publicación.
 
 ## Pendientes y deuda conocida
 
-- `npm audit --audit-level=high` ya sale limpio (2026-12-01, `picomatch` 4.0.7): preguntar al usuario si el CI vuelve a
-  bloquear por la auditoría completa en alto.
+- `npm audit --audit-level=high` ya sale limpio (2026-12-01, `picomatch` 4.0.7): antes, revisar el estado de
+  GHSA-fc5q-39xc-vjpf y actualizar `picomatch` si sale la 4.0.8; luego preguntar al usuario si el CI vuelve a bloquear
+  por la auditoría completa en alto.
 - Paquete JS en 62,75 kB gzip (0.9.0; +5,3 kB por el arte de las medallas): lo siguiente es cargar Estadísticas (que
   incluye Medalla y Medallas) con `import()`, en un cambio aparte.
 - El gráfico de semanas de Estadísticas es propio (no usa Grafico): si aparece otro gráfico de barras desde cero,

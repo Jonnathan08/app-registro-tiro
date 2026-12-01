@@ -1,7 +1,7 @@
 # Contexto UX — app de registro de tiro
 
 Memoria del agente `experto-ux`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-11-29 (versión 0.8.1).
+Última revisión: 2026-12-01 (versión 0.9.0).
 
 ## Usuario y uso
 
