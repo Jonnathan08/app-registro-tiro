@@ -1,4 +1,5 @@
 import * as almacen from './almacen';
+import { medallas, subidas, textoGuardada } from './medallas';
 import { fusionar, ordenarMarcas, validarMarca, type MarcaMira } from './mira';
 import {
   nuevaSesion,
@@ -40,6 +41,8 @@ class Estado {
   /** Libreta de marcas de mira, ordenada por distancia; independiente de las sesiones. */
   marcas = $state<MarcaMira[]>([]);
   aviso = $state<Aviso | null>(null);
+  /** Pedido de llevar la vista a la sección Medallas de Estadísticas (desde el aviso); la pantalla lo consume. */
+  verMedallas = $state(false);
   config = $state<Configuracion>(leerConfig());
   cargado = $state(false);
   /** Error al abrir el almacenamiento: la app no puede funcionar sin él. */
@@ -157,11 +160,29 @@ class Estado {
       return;
     }
     const plano = $state.snapshot(s);
+    const antes = medallas(this.historial);
     this.historial = [plano, ...this.historial];
+    const nuevas = subidas(antes, medallas(this.historial));
     this.activa = null;
     this.detalle = plano;
     this.pantalla = 'historial';
-    this.avisar('Sesión guardada');
+    // Un solo aviso: dos seguidos se pisan
+    this.avisar(
+      textoGuardada(nuevas),
+      nuevas.length
+        ? {
+            texto: 'Ver',
+            etiqueta: 'Ver medallas',
+            hacer: () => {
+              // Si ya empezó otra sesión, no se le cambia la pantalla
+              if (this.activa) return;
+              this.detalle = null;
+              this.pantalla = 'estadisticas';
+              this.verMedallas = true;
+            },
+          }
+        : undefined,
+    );
   }
 
   /**
