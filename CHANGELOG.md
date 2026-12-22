@@ -6,7 +6,7 @@
 - Anotar: la casilla de la flecha siguiente se rellena de color y late una vez al anotar, para verla a pleno sol. La leyenda y la ayuda de la diana se rehicieron, y la diana ya no obliga a desplazar con la ayuda abierta ni con el aviso de error de guardado (en pantallas pequeñas desplaza mucho menos).
 - Movimiento suave: fundido al cambiar de pantalla, las hojas inferiores suben y la diana dibuja una onda donde marcas. Si el teléfono tiene activado «Quitar animaciones», no hay movimiento.
 - Las pantallas vacías (Estadísticas, la Hoja de una sesión nueva y la libreta sin marcas) muestran una diana dibujada.
-- Corrección: el texto oculto que anuncia el error de guardado alargaba la página unos píxeles.
+- Correcciones: el texto oculto que anuncia el error de guardado alargaba la página unos píxeles; la línea de tendencia del Historial ya no da un aviso de ancho negativo al abrirse.
 
 ## 0.10.0 — 2026-12-22
 

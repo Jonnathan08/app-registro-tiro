@@ -40,8 +40,9 @@
   let altoPie = $state(0);
   function anotar(f: Flecha) {
     nueva = sesion.enCurso.length;
-    pulso = nueva + 1;
-    estado.marcar(f);
+    estado.marcar(f); // añade la flecha al instante; el guardado sigue aparte
+    // Con la ronda llena no hay hueco siguiente que pulse
+    pulso = llena ? null : sesion.enCurso.length;
   }
 
   let entrada = $state<'diana' | 'manual'>('diana');
@@ -512,9 +513,8 @@
     --alto-tecla: clamp(56px, calc((100dvh - var(--resto) - 24px) / 4), 76px);
   }
   /* La diana, lo más grande posible sin obligar a desplazar: resta además el hueco (8) y el pie medido (leyenda y
-     ayuda; antes de medirlo, la leyenda sola). Mínimo 260, o 220 en pantallas bajas como 360×640. */
-  /* La leyenda y la ayuda van a todo el ancho de la página, no al de la diana: así no se parten de más en pantallas
-     estrechas y su alto no depende del tamaño de la diana */
+     ayuda; antes de medirlo, la leyenda sola). Mínimo 260, o 220 en pantallas bajas como 360×640. El pie va a todo
+     el ancho de la página: así no se parte de más en pantallas estrechas ni depende del tamaño de la diana. */
   .diana-wrap {
     --diana-min: 260px;
     display: flex;
@@ -544,9 +544,6 @@
     gap: 4px 16px;
     color: var(--md-sys-color-on-surface-variant);
   }
-  .leyenda span {
-    white-space: nowrap;
-  }
   /* Ayuda en un aviso tonal con ⓘ, en dos líneas equilibradas */
   .aviso-diana {
     margin: 0;
@@ -568,6 +565,7 @@
     height: 20px;
   }
   .leyenda span {
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -651,8 +649,7 @@
     font-size: 16px;
     font-weight: 600;
   }
-  /* Dónde va la próxima flecha */
-  /* El hueco siguiente se ve a pleno sol: fondo tonal, no solo el borde (la tira sigue sin caja tonal) */
+  /* Dónde va la próxima flecha: fondo tonal, no solo el borde, para verla a pleno sol (la tira sigue sin caja tonal) */
   .flecha.vacia.siguiente {
     border-color: var(--md-sys-color-primary);
     background: var(--md-sys-color-primary-container);

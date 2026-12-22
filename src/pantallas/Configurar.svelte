@@ -175,6 +175,13 @@
     flex-direction: column;
     gap: 12px;
     padding: 16px 16px 0;
+    /* Llena la pantalla bajo la barra (56) y el marcador (90) para que el pie quede al fondo con poco contenido;
+       el margen negativo anula los 20 que main reserva sobre la navegación */
+    min-height: calc(
+      100dvh - 146px - var(--alto-nav) - var(--alto-franja) - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    );
+    margin-bottom: -20px;
   }
   .grupo h2 {
     margin: 0;
@@ -211,7 +218,7 @@
   .pie {
     position: sticky;
     bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom, 0px));
-    margin: 0 -16px;
+    margin: auto -16px 0;
     padding: 12px 16px 14px;
     background: var(--md-sys-color-surface-container-low);
   }

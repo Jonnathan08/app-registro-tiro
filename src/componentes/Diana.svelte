@@ -82,6 +82,9 @@
   let svg: SVGSVGElement;
   let punta = $state<{ x: number; y: number } | null>(null); // coordenadas SVG
   let lado = $state<'izq' | 'der'>('izq');
+  // Onda que se abre en el punto marcado y se quita al acabar su animación; n reinicia la animación en cada marca
+  let onda = $state<{ x: number; y: number; n: number } | null>(null);
+  let ondas = 0;
   const LUPA = 0.36; // lado de la lupa, fracción del ancho de la diana
   const ZONA = LUPA + 0.08; // margen para que la lupa no tape el dedo
   const AUMENTO = 3; // respecto a lo que se ve en pantalla
@@ -169,10 +172,6 @@
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) onda = { x: p.x, y: p.y, n: ++ondas };
     }
   }
-
-  // Onda que se abre en el punto marcado y se quita al acabar su animación; n reinicia la animación en cada marca
-  let onda = $state<{ x: number; y: number; n: number } | null>(null);
-  let ondas = 0;
 </script>
 
 {#snippet cara()}

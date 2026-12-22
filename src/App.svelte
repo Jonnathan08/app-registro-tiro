@@ -22,13 +22,18 @@
   ];
 
   /** Cambia de destino con un fundido de main (o directo; ver transicion). Tocar el destino actual solo sube. */
+  // Destino pedido mientras el fundido aún no aplica el cambio (un cuadro): un segundo toque se compara con él
+  let pedido: Pantalla | null = null;
   function ir(p: Pantalla): Promise<void> {
-    const cerrarDetalle = p === 'historial' && estado.pantalla === 'historial' && estado.detalle;
-    if (p === estado.pantalla && !cerrarDetalle) {
+    const actual = pedido ?? estado.pantalla;
+    const cerrarDetalle = p === 'historial' && actual === 'historial' && estado.detalle;
+    if (p === actual && !cerrarDetalle) {
       scrollTo(0, 0);
       return Promise.resolve();
     }
+    pedido = p;
     return transicion(() => {
+      pedido = null;
       if (cerrarDetalle) estado.detalle = null;
       estado.pantalla = p;
       scrollTo(0, 0);
