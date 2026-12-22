@@ -111,6 +111,18 @@ describe.each(LISTA)('contraste de %s', (p) => {
     // Franja «No se pudo guardar»: texto y botón Reintentar invertido (on-error-container de fondo, el color de la
     // franja de texto); así el botón también se separa de la franja (con .peligro no llegaba a 3:1)
     expect(c('on-error-container', 'error-container'), 'texto y botón de la franja').toBeGreaterThanOrEqual(4.5);
+    // Secciones en superficie tonal (Ajustes, Configurar, Estadísticas): títulos, textos, marca primary y errores
+    expect(c('on-surface', 'surface-container-low'), 'texto en sección tonal').toBeGreaterThanOrEqual(4.5);
+    expect(c('on-surface-variant', 'surface-container-low'), 'rótulo en sección tonal').toBeGreaterThanOrEqual(4.5);
+    expect(c('primary', 'surface-container-low'), 'primary en sección tonal').toBeGreaterThanOrEqual(4.5);
+    expect(c('error', 'surface-container-low'), 'error en sección tonal').toBeGreaterThanOrEqual(4.5);
+    // Hueco siguiente de la tira: cifra sobre primary-container
+    expect(c('on-primary-container', 'primary-container'), 'hueco siguiente').toBeGreaterThanOrEqual(4.5);
+    // Ayuda de la diana, en un aviso surface-container-high
+    expect(c('on-surface-variant', 'surface-container-high'), 'ayuda de la diana').toBeGreaterThanOrEqual(4.5);
+    // Navegación en surface-container: etiquetas y destino activo
+    expect(c('on-surface-variant', 'surface-container'), 'etiqueta de la navegación').toBeGreaterThanOrEqual(4.5);
+    expect(c('primary', 'surface-container'), 'destino activo').toBeGreaterThanOrEqual(4.5);
     // Ícono oro del botón lleno, solo en claro
     if (v.startsWith('light')) expect(contraste(ORO, rgb(t.primary)), 'oro / primary').toBeGreaterThanOrEqual(3);
   });
