@@ -9,7 +9,9 @@ App web instalable para registrar sesiones de tiro con arco recurvo. Funciona si
 - Perfiles de sesión: **Control** (12 rondas × 6 flechas), **Abierto** (rondas y flechas a elección) y **Libre** (sin formato: rondas de cualquier tamaño hasta terminar la sesión).
 - Distancia de tiro y diana de 122, 80 o 40 cm.
 - Estilo «marcador deportivo»: una franja oscura arriba con las cifras clave (ronda, puntos de la ronda en curso, total), legible a pleno sol.
-- Registro flecha a flecha tocando la diana (con lupa y regla de la línea) o con teclado manual; se cambia con el ícono de la barra superior. Deshacer y Guardar ronda quedan fijos sobre la navegación, y la diana se ve entera sin desplazar.
+- Registro flecha a flecha tocando la diana (con lupa y regla de la línea) o con teclado manual; se cambia con el ícono de la barra superior y la app recuerda la última elección. Deshacer y Guardar ronda quedan fijos sobre la navegación, y la diana se ve entera sin desplazar.
+- Al completar una ronda de formato fijo, el teléfono vibra dos veces, «Guardar ronda» late y TalkBack lo anuncia.
+- La pantalla no se apaga mientras haya una sesión en curso (se puede desactivar en Ajustes → Sesión; gasta más batería).
 - Al guardar una ronda, el aviso ofrece **Deshacer** para devolverla a la ronda en curso y corregirla.
 - Hoja de puntuación, total, X, 10+X, promedio y centro del grupo. La sesión en curso tiene dos pestañas: **Anotar** y **Hoja** (hoja y notas).
 - El botón atrás de Android cierra primero el menú, los diálogos, el editor de ronda o el detalle de una sesión; desde Historial, Estadísticas o Ajustes vuelve a Sesión, y solo sale de la app desde Sesión.
@@ -80,6 +82,9 @@ src/
     mira.ts             marcas de mira: validación, fusión al importar y lógica de la perilla
     exportar.ts / importar.ts   CSV de ida y vuelta
     formato.ts, tema.ts formatos de número/fecha; tema: modo, contraste y paleta
+    preferencias.svelte.ts  diana o teclado y pantalla encendida (localStorage `registro-tiro:preferencias`)
+    encendida.ts        pantalla encendida durante la sesión (Screen Wake Lock); nunca lanza
+    vibrar.ts           vibración sin errores donde no hay soporte
     transicion.ts       fundido entre destinos (View Transitions), directo sin soporte o con reducir movimiento
   estilos/              tema.css (Petróleo, generado por Material Theme Builder), paletas.css (las otras paletas,
                         generado), base.css (tokens del tablero y componentes) y fuentes.css

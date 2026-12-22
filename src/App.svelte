@@ -5,6 +5,8 @@
   import Icono, { type NombreIcono } from './componentes/Icono.svelte';
   import { capa } from './lib/atras';
   import { estado, type Pantalla } from './lib/estado.svelte';
+  import { mantenerEncendida } from './lib/encendida';
+  import { preferencias } from './lib/preferencias.svelte';
   import { transicion } from './lib/transicion';
   import Ajustes from './pantallas/Ajustes.svelte';
   import Configurar from './pantallas/Configurar.svelte';
@@ -46,6 +48,13 @@
       document.querySelector<HTMLElement>('nav .destino[aria-current="page"]')?.focus({ preventScroll: true }),
     );
   }
+
+  // Pantalla encendida mientras haya una sesión en curso, en cualquier destino (decisión del usuario), si el ajuste
+  // lo pide. Depende de booleanos: así no se vuelve a pedir con cada flecha.
+  const haySesion = $derived(!!estado.activa);
+  $effect(() => {
+    if (haySesion && preferencias.encendida) return mantenerEncendida();
+  });
 
   // Atrás desde Historial, Estadísticas o Ajustes vuelve a Sesión; desde Sesión sale de la app. Es la capa del
   // fondo, para que menús, diálogos y Detalle se cierren antes. Depende de un booleano y no de la pantalla:

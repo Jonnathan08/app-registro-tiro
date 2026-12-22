@@ -1,7 +1,7 @@
 # Contexto de programación — app de registro de tiro
 
 Memoria del agente `experto-programador`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-12-22 (versión 0.11.0).
+Última revisión: 2026-12-22 (versión 0.12.0).
 
 ## Pila
 
@@ -134,10 +134,14 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - Cambios de formato de datos: subir `VERSION_DATOS` en `modelo.ts`, añadir el paso en `migrar()`, prueba en `modelo.test.ts`, actualizar la tabla del CSV en README.
 - Toda capa modal nueva (menú, diálogo, hoja inferior, pantalla de detalle) registra `capa(cerrar)` en un `$effect`; nunca con `fondo`, que es solo para el destino.
 - `estado.avisar(texto, accion?)` admite una acción (p. ej. Deshacer); la acción valida que el estado sigue siendo el esperado (como `reabrirRonda`) y `marcar` retira los avisos con acción.
-- Claves de localStorage (entradas externas, siempre validadas y con try/catch): `registro-tiro:ultima-config`, `registro-tiro:ajustes` (`paleta` opcional: si falta o no se reconoce, Petróleo), `registro-tiro:marcas-diana`.
+- Claves de localStorage (entradas externas, siempre validadas y con try/catch): `registro-tiro:ultima-config`, `registro-tiro:ajustes` (`paleta` opcional: si falta o no se reconoce, Petróleo), `registro-tiro:marcas-diana`, `registro-tiro:preferencias` (`entrada` y `encendida`; aparte de `ajustes` porque Ajustes guarda el objeto de apariencia entero y borraría campos ajenos).
 - Perfil Libre se guarda con `rondas = 0` y `flechasPorRonda = 0`; usar `esLibre()` en vez de comparar a mano.
 - Capa de estado: `.estado::after` es solo la capa de hover/pulsación (hover solo en `@media (hover: hover)`); indicadores u otros adornos van en `::before` o en un elemento propio, nunca reutilizando `::after`.
 - Animaciones de entrada ligadas a una acción del usuario: clase CSS con `@keyframes` y un índice `$state` que se fija en la acción y se limpia en `animationend` (ver `nueva` y `pulso` —hueco siguiente: `anotar()` llama a `marcar` primero, su `push` es síncrono, y luego `pulso = llena ? null : sesion.enCurso.length`— en Registro); con `prefers-reduced-motion`, duración de 1 ms para que `animationend` llegue, o no crear el elemento si no hay estado que limpiar (onda de Diana: `{#key n}` tras `alMarcar`). Las transiciones `in:` de Svelte no admiten curvas CSS. Nada de movimiento con `prefers-reduced-motion`.
+- Pantalla encendida (`lib/encendida.ts`): `mantenerEncendida()` devuelve la limpieza para un `$effect`; pide `'screen'` solo con la página visible, la vuelve a pedir en `visibilitychange` si el sistema la soltó, con `pidiendo`/`soltado` y `release` diferido si se limpia antes de que llegue; nunca lanza ni avisa. `encendidaAdmitida()` usa `'wakeLock' in navigator` (TS 6 lo declara obligatorio); `encendidaRechazada()` lee `ultimoRechazo` (variable de módulo, no reactiva) y solo la consulta Ajustes al montarse. Único dueño: el `$effect` de App.svelte, con `haySesion` (`$derived(!!estado.activa)`) y `preferencias.encendida`: en toda la app mientras haya sesión; fallos solo en Ajustes → Sesión (decisiones del usuario, 2026-12-22).
+- Preferencias (`lib/preferencias.svelte.ts`): `$state` `preferencias` compartido (`entrada: 'diana' | 'manual'`, global; `encendida`, por defecto true), `leerPreferencias` (`entrada === 'manual'`, `encendida !== false`; lo que no es objeto da los defectos) y `cambiarPreferencia(clave, valor)` con try/catch. Las pruebas usan `vi.resetModules` + import dinámico porque el `$state` lee al importar. Registro: `entrada = $derived(preferencias.entrada)`.
+- `lib/vibrar.ts`: `vibrar(patron)` con `?.` y try/catch; Perilla (5 ms) y Registro ([40, 60, 40]).
+- Ronda completa: en `anotar()` de Registro, solo en rondas fijas (decisión del usuario), si la flecha entró y la ronda quedó llena: vibra, `pulsoGuardar` (booleano limpiado en `animationend`) y `anuncio` en la región `.oculto role="status"` de `.acciones-fijas` (mostrada como `anuncioVisible`, vacía si ya no está llena); `deshacer()` y `guardarRonda()` la vacían. El foco pasa a «Guardar ronda» tras `tick()` si estaba en `#pag-anotar` (también en Libre al tope, sin más señales). Sin `avisar`, para no pisar el Deshacer de guardar.
 - Fundido entre destinos: `lib/transicion.ts` (`transicion(actualizar)`: `startViewTransition` con `flushSync`, devuelve `updateCallbackDone`, así el DOM nuevo está listo al resolverse; directo sin la API, con la página oculta o con reducir movimiento; `ready.catch` silencia las saltadas; la prueba simula `flushSync` con `vi.mock('svelte')` porque en Node svelte es la versión de servidor). `ir()` devuelve su promesa, compara con `pedido ?? estado.pantalla` (toques seguidos durante el fundido) y el foco tras atrás espera a la promesa, no a `tick()`. Solo `main` lleva `view-transition-name` (`pantalla`), `:root` va con `none` y `::view-transition` con `pointer-events: none`. Los cambios de pantalla que hace `estado` (terminar → Detalle, «Ver» medallas) van sin fundido.
 - base.css: `.seccion` (superficie tonal `surface-container-low` de Ajustes, Configurar y Estadísticas; controles en `-lowest`); `h2.sec` 16/20 `on-surface` flex con la marca primary en `::before`; `.t-seccion`, el estilo anterior; `.hoja-inferior[open]` sube y su `::backdrop` se funde, sin animación de cierre. Navegación: fondo del activo en `.recuadro::before` con `scaleX`; `DESTINOS.iconoActivo` (solo `diana-relleno`). Configurar: `.cuerpo` con `min-height` (100dvh − 146 − nav − franja) y margen −20 para que el `.pie` (margin-top auto) baje al fondo.
 - Tema oscuro en CSS de componente: `:global(html[class^='dark'])` (`aplicarTema` asigna `className` completo).
@@ -208,6 +212,8 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 
 ## Riesgos aceptados
 
+- El texto de rechazo del bloqueo de pantalla en Ajustes no es reactivo: se ve al volver a abrir Ajustes. En Brave para Android la API puede faltar o rechazarse; entonces no hace nada.
+
 - Carrera de `revisar()`: si se toca Sesión y otro destino, o se pulsa atrás, antes de que llegue el `popstate` del
   `back()` interno (unos pocos ms), atrás puede quedarse una vez en Sesión en vez de salir. Comprobado en Chromium:
   solo ocurre a 0 ms (2026-11-26).
@@ -220,7 +226,7 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 
 ## Pendientes y deuda conocida
 
-- Paquete JS en 67,50 kB gzip (0.11.0, +0,75 kB por el paquete visual; +5,3 kB por el arte de las medallas en 0.9.0, +2,7 kB por la subida de
+- Paquete JS en 68,49 kB gzip (0.12.0, +0,99 kB por las mejoras para el campo; +0,75 kB por el paquete visual en 0.11.0; +5,3 kB por el arte de las medallas en 0.9.0, +2,7 kB por la subida de
   Svelte 5.63 / Vite 8.4 en 0.9.1 y +1,2 kB por proteger los datos en 0.10.0): lo siguiente es cargar Estadísticas (que incluye Medalla y Medallas) con
   `import()`, en un cambio aparte.
 - svelte-check (Svelte 5.63) da 37 avisos de obsoleto: 27 de `class:` (migrar a `class={{ … }}` / `clsx`) y 10 de
@@ -254,3 +260,5 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - 2026-12-22 · feature/proteger-datos · aprobado · franja persistente de error de guardado con Reintentar (repite Terminar si falló eso; la ronda a medias ya no se pierde) y botón invertido vigilado en las 24 variantes, persistencia pedida al abrir con datos, al empezar y tras importar, y mostrada en Ajustes, importación estricta con `ErrorImportacion` (también al leer), valores citados recortados y tope de 10 MB; queda el `--resto` de Registro para el paquete visual (0.10.0).
 - 2026-12-22 · feature/paquete-look · aprobado con cambios · superficies tonales, `h2.sec` con marca, navegación tonal con recuadro que crece, pulso del hueco siguiente, `Vacio`, fundido entre destinos con View Transitions (solo `main`, toques pasan, `pedido` para toques seguidos), hoja que sube y onda al marcar, todo sin movimiento con reducir movimiento; `--resto` corregido (353 + pie medido), región oculta de la franja que alargaba la página y ancho negativo de la tendencia del Historial con `ancho` = 0 (0.11.0).
 - 2026-12-22 · feature/paquete-look (2.ª vuelta) · aprobado · destino pedido durante el fundido, pulso sin hueco con la ronda llena, pie de Configurar al fondo con altura mínima y tendencia sin anchos negativos (0.11.0).
+- 2026-12-22 · feature/mejoras-campo · aprobado con cambios · pantalla encendida con Wake Lock desde App mientras haya sesión (ajuste en Ajustes, fallos solo ahí), «Ronda completa» en rondas fijas con vibración, latido y anuncio sin Aviso, diana o teclado recordados en `registro-tiro:preferencias`; +0,99 kB gzip (0.12.0).
+- 2026-12-22 · feature/mejoras-campo (2.ª vuelta) · aprobado · `anuncioVisible` derivado de `llena` y `focoAGuardar()` en Libre al tope (sin vibrar ni anunciar) (0.12.0).
