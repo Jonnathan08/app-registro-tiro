@@ -4,12 +4,14 @@
   import LibretaMira from '../componentes/LibretaMira.svelte';
   import Marcador from '../componentes/Marcador.svelte';
   import Segmentado from '../componentes/Segmentado.svelte';
+  import { encendidaAdmitida, encendidaRechazada } from '../lib/encendida';
   import { estado } from '../lib/estado.svelte';
   import { totalesHistorial } from '../lib/modelo';
   import { aCSV, compartirVarios, marcasACSV, nombreArchivoMira } from '../lib/exportar';
   import { deArchivo, ErrorImportacion, leerArchivo } from '../lib/importar';
   import type { MarcaMira } from '../lib/mira';
   import type { Sesion } from '../lib/modelo';
+  import { cambiarPreferencia, preferencias } from '../lib/preferencias.svelte';
   import {
     aplicarTema,
     guardarAjustes,
@@ -21,6 +23,11 @@
   } from '../lib/tema';
 
   const ajustes = $state(leerAjustes());
+  // Pantalla durante la sesión: el fallo solo se cuenta aquí, nunca durante la sesión (decisión del usuario)
+  let pantalla = $state<'encendida' | 'normal'>(preferencias.encendida ? 'encendida' : 'normal');
+  const encendida = $derived(pantalla === 'encendida');
+  const admitida = encendidaAdmitida();
+  const rechazada = encendidaRechazada();
   const paletas = (Object.keys(PALETAS) as Paleta[]).map((p) => ({
     valor: p,
     texto: PALETAS[p].nombre,
@@ -150,6 +157,26 @@
       </span>
       <Icono nombre="flecha" />
     </button>
+  </section>
+
+  <section class="grupo seccion">
+    <h2 class="sec">Sesión</h2>
+    <span class="t-rotulo rotulo" aria-hidden="true">Pantalla</span>
+    <Segmentado
+      etiqueta="Pantalla durante la sesión"
+      bind:valor={pantalla}
+      alCambiar={(v) => cambiarPreferencia('encendida', v === 'encendida')}
+      opciones={[
+        { valor: 'encendida', texto: 'Encendida' },
+        { valor: 'normal', texto: 'Normal' },
+      ]}
+    />
+    <p class="t-body-s">Encendida: no se apaga mientras haya una sesión en curso. Gasta más batería.</p>
+    {#if encendida && !admitida}
+      <p class="t-body-s">Este navegador no permite mantener la pantalla encendida.</p>
+    {:else if encendida && rechazada}
+      <p class="t-body-s">La última vez no se pudo mantener encendida. El ahorro de batería puede impedirlo.</p>
+    {/if}
   </section>
 
   <section class="grupo seccion">

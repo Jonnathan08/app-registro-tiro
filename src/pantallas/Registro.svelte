@@ -17,6 +17,8 @@
   import { ayudaNueva, contarMarca } from '../lib/ayuda';
   import { etiqueta, zona } from '../lib/diana';
   import { estado } from '../lib/estado.svelte';
+  import { cambiarPreferencia, preferencias } from '../lib/preferencias.svelte';
+  import { vibrar } from '../lib/vibrar';
   import {
     esLibre,
     NOMBRE_PERFIL,
@@ -39,13 +41,40 @@
   // Alto de la leyenda y la ayuda bajo la diana (bind:clientHeight ya usa ResizeObserver)
   let altoPie = $state(0);
   function anotar(f: Flecha) {
-    nueva = sesion.enCurso.length;
-    estado.marcar(f); // añade la flecha al instante; el guardado sigue aparte
+    const antes = sesion.enCurso.length;
+    nueva = antes;
+    estado.marcar(f); // añade la flecha al instante (push síncrono); el guardado sigue aparte
     // Con la ronda llena no hay hueco siguiente que pulse
     pulso = llena ? null : sesion.enCurso.length;
+    if (sesion.enCurso.length > antes && llena && !libre) void rondaCompleta();
   }
 
-  let entrada = $state<'diana' | 'manual'>('diana');
+  // ---- Ronda completa (solo rondas fijas): vibración doble, pulso de «Guardar ronda» y anuncio cortés. Sin Aviso:
+  // pisaría el «Deshacer» de guardar la ronda y taparía el pie de la diana. Solo al llenarla anotando, nunca al
+  // reabrirla ni al volver de Hoja.
+  let anuncio = $state('');
+  let pulsoGuardar = $state(false);
+  let botonGuardar = $state<HTMLButtonElement>();
+  async function rondaCompleta() {
+    vibrar([40, 60, 40]);
+    pulsoGuardar = true;
+    anuncio = `Ronda ${sesion.registro.length + 1} completa, ${sumaActual} puntos. Guárdala para seguir.`;
+    // Si el foco estaba en una tecla (queda deshabilitada) o en la diana (deja de ser interactiva), va a Guardar ronda
+    const enAnotar = !!document.activeElement?.closest('#pag-anotar');
+    await tick();
+    if (enAnotar) botonGuardar?.focus();
+  }
+  function deshacer() {
+    anuncio = '';
+    estado.deshacer();
+  }
+  function guardarRonda() {
+    anuncio = '';
+    estado.guardarRonda();
+  }
+
+  // Diana o teclado: se recuerda el último uso, para todos los perfiles
+  const entrada = $derived(preferencias.entrada);
   let menu = $state(false);
   let libreta = $state(false);
   let anclaMenu = $state<HTMLElement>();
@@ -165,7 +194,7 @@
         type="button"
         class="icbtn estado"
         aria-label={entrada === 'diana' ? 'Cambiar a teclado manual' : 'Cambiar a la diana'}
-        onclick={() => (entrada = entrada === 'diana' ? 'manual' : 'diana')}
+        onclick={() => cambiarPreferencia('entrada', entrada === 'diana' ? 'manual' : 'diana')}
         ><Icono nombre={entrada === 'diana' ? 'teclado' : 'diana'} /></button
       >
     {/if}
@@ -360,19 +389,20 @@
   <!-- Fija sobre la navegación inferior, al alcance del pulgar -->
   <div class="acciones-fijas">
     <div class="dentro">
-      <button
-        type="button"
-        class="btn contorno grande estado"
-        disabled={!sesion.enCurso.length}
-        onclick={() => estado.deshacer()}><Icono nombre="deshacer" />Deshacer</button
+      <button type="button" class="btn contorno grande estado" disabled={!sesion.enCurso.length} onclick={deshacer}
+        ><Icono nombre="deshacer" />Deshacer</button
       >
       <button
         type="button"
-        class="btn lleno grande estado"
+        class={['btn', 'lleno', 'grande', 'estado', { 'pulso-guardar': pulsoGuardar }]}
+        bind:this={botonGuardar}
         disabled={!rondaGuardable(sesion)}
-        onclick={() => estado.guardarRonda()}><Icono nombre="check" />Guardar ronda</button
+        onclick={guardarRonda}
+        onanimationend={() => (pulsoGuardar = false)}><Icono nombre="check" />Guardar ronda</button
       >
     </div>
+    <!-- Anuncio de ronda completa: siempre en el DOM durante Anotar; la barra fija ya es posicionada -->
+    <span class="oculto" role="status">{anuncio}</span>
   </div>
 {/if}
 
@@ -678,6 +708,23 @@
     scroll-padding-bottom: calc(
       var(--alto-nav) + var(--alto-franja) + var(--alto-acciones) + 20px + env(safe-area-inset-bottom, 0px)
     );
+  }
+  /* Ronda completa: dos latidos de Guardar ronda, mismo lenguaje que el hueco siguiente */
+  .pulso-guardar {
+    animation: pulso-guardar 450ms ease-out 2;
+  }
+  @keyframes pulso-guardar {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulso-guardar {
+      animation-duration: 1ms;
+    }
   }
   .acciones-fijas {
     position: fixed;

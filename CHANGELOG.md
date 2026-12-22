@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.12.0 — 2026-12-22
+
+- La pantalla no se apaga mientras haya una sesión en curso, también si miras el Historial o las Estadísticas entre rondas. Se puede cambiar en Ajustes → Sesión («Encendida» o «Normal»); si el teléfono no lo permite, Ajustes lo dice.
+- Al completar una ronda de formato fijo, el teléfono vibra dos veces, «Guardar ronda» late y TalkBack anuncia «Ronda N completa, P puntos. Guárdala para seguir.». Con el teclado, el foco pasa a «Guardar ronda».
+- La app recuerda si anotas con la diana o con el teclado.
+
 ## 0.11.0 — 2026-12-22
 
 - Nuevo aspecto: las secciones de Ajustes, Configurar y Estadísticas van en bloques de color suave con títulos más marcados; la navegación y las barras de abajo tienen tono propio, y el destino activo crece al elegirlo.

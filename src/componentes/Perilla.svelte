@@ -1,6 +1,7 @@
 <script lang="ts">
   import { aplicarPasos, deltaAngulo, ELEVACION, GRADOS_POR_PASO, pasosGirados, textoElevacion } from '../lib/mira';
   import Icono from './Icono.svelte';
+  import { vibrar } from '../lib/vibrar';
 
   // Perilla de elevación: se gira arrastrando en círculo (cada 18° es un paso de 0,1), con −/+ a los lados y
   // con el teclado. El dibujo gira con el atributo transform del SVG (no con style: lo impide la CSP).
@@ -23,11 +24,10 @@
   let inicio = 0;
   let enCentro = false;
 
-  const vibrar = () => navigator.vibrate?.(5);
   function poner(v: number) {
     if (v === valor) return;
     valor = v;
-    vibrar();
+    vibrar(5);
   }
 
   function bajar(e: PointerEvent) {
