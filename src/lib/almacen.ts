@@ -89,7 +89,6 @@ export async function borrarMarca(distanciaM: number): Promise<void> {
   await (await base()).delete('marcas', distanciaM);
 }
 
-/** Pide al navegador que no borre los datos cuando falte espacio. */
 /** Pide al navegador que no borre los datos si falta espacio. null: no admitido o falló (nunca lanza). */
 export async function pedirPersistencia(): Promise<boolean | null> {
   try {

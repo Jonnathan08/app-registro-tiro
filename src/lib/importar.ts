@@ -5,7 +5,9 @@ import { unaPorDistancia, validarMarca, type MarcaMira } from './mira';
 import { LIBRE_MAX_FLECHAS, LIMITES, PERFILES, VERSION_DATOS, type Flecha, type Perfil, type Sesion } from './modelo';
 
 /** Error de formato de un archivo importado: su mensaje se puede enseñar tal cual. */
-export class ErrorImportacion extends Error {}
+export class ErrorImportacion extends Error {
+  name = 'ErrorImportacion';
+}
 
 /** Tamaño máximo de un CSV importado (decisión del usuario): se comprueba antes de leerlo. */
 export const MAX_MB_CSV = 10;
@@ -16,7 +18,13 @@ const MAX_RONDAS_LIBRE = 1000;
 /** Texto de un archivo elegido para importar; rechaza los demasiado grandes sin leerlos. */
 export async function leerArchivo(a: Pick<Blob, 'size' | 'text'>): Promise<string> {
   if (a.size > MAX_BYTES_CSV) throw new ErrorImportacion(`El archivo supera el máximo de ${MAX_MB_CSV} MB.`);
-  return a.text();
+  try {
+    return await a.text();
+  } catch (e) {
+    // P. ej. un archivo de Drive que ya no está disponible: no es un fallo del almacenamiento
+    console.error(e);
+    throw new ErrorImportacion('No se pudo leer el archivo.');
+  }
 }
 
 /** Separa un CSV (RFC 4180) en filas y celdas. Admite comillas, comas y saltos de línea dentro de una celda. */

@@ -32,7 +32,7 @@
       </p>
       <button
         type="button"
-        class="btn lleno peligro estado"
+        class="btn lleno estado"
         aria-disabled={reintentando ? 'true' : undefined}
         onclick={reintentar}>Reintentar</button
       >
@@ -82,7 +82,10 @@
   .t-body-s {
     color: inherit;
   }
+  /* Invertido: con .peligro (error sobre error-container) el botón no se separaba de la franja (< 3:1) */
   .btn {
     min-height: 48px;
+    background: var(--md-sys-color-on-error-container);
+    color: var(--md-sys-color-error-container);
   }
 </style>

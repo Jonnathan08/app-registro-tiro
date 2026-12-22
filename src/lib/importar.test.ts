@@ -132,6 +132,12 @@ describe('leerArchivo', () => {
     expect(text).not.toHaveBeenCalled();
     await expect(leerArchivo({ size: 3, text: async () => 'a,b' })).resolves.toBe('a,b');
   });
+
+  it('un archivo que no se puede leer es un error de importación, no del almacenamiento', async () => {
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+    const text = vi.fn().mockRejectedValue(new DOMException('x', 'NotReadableError'));
+    await expect(leerArchivo({ size: 3, text })).rejects.toThrow(ErrorImportacion);
+  });
 });
 
 describe('marcas de mira en CSV', () => {
