@@ -180,8 +180,11 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 
 ## Pendientes y deuda conocida
 
-- Paquete JS en 62,75 kB gzip (0.9.0; +5,3 kB por el arte de las medallas): lo siguiente es cargar Estadísticas (que
-  incluye Medalla y Medallas) con `import()`, en un cambio aparte.
+- Paquete JS en 65,45 kB gzip (0.9.1; +5,3 kB por el arte de las medallas en 0.9.0 y +2,7 kB por la subida de
+  Svelte 5.63 / Vite 8.4 en 0.9.1): lo siguiente es cargar Estadísticas (que incluye Medalla y Medallas) con
+  `import()`, en un cambio aparte.
+- svelte-check (Svelte 5.63) da 38 avisos de obsoleto: 28 de `class:` (migrar a `class={{ … }}` / `clsx`) y 10 de
+  `{@const}` en runes (pasar a `$derived` o snippets). No son errores; migrar en un cambio aparte que revise también UX.
 - El gráfico de semanas de Estadísticas es propio (no usa Grafico): si aparece otro gráfico de barras desde cero,
   valorar unificarlos.
 - La cabecera de `tema.css` cita `docs/material-theme.zip`, que no existe en el repositorio.
@@ -207,4 +210,4 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - 2026-11-29 · fix/entrada-clic-fantasma · aprobado · la Entrada se salta en `click` y traga el clic fantasma si se va sola con el dedo apoyado; con emulación táctil se pasó de 10/10 sesiones no deseadas a 0/10 (0.8.1).
 - 2026-12-01 · feature/medallas · aprobado con cambios · medallas derivadas del historial sin persistir, aviso único con «Ver» y arte SVG fijo; +5,3 kB gzip, a recuperar cargando Estadísticas con `import()` (0.9.0).
 - 2026-12-01 · feature/medallas (2.ª vuelta) · aprobado · aviso con duración opcional (8 s con nivel nuevo), cifras leídas sin separador, foco en el título de la hoja (con `untrack`); prueba del fallo al guardar al terminar.
-- 2026-12-22 · fix/csp-dependencias · DICTAMEN · la CSP no llegaba a dist desde 2026-11-12 (replace por texto exacto); ahora es una etiqueta con guarda en el build; cross-spawn 7.1.2 y subidas menores; auditoría semanal sin bloquear por altas de desarrollo.
+- 2026-12-22 · fix/csp-dependencias · aprobado · la CSP no llegaba a dist desde 2026-11-12 (replace por texto exacto); ahora es una etiqueta con guarda en el build (comparada con `&#39;`, como la escribe Vite) y probada en Chromium (SW, manifiesto, fuente, `style:`, sin conexión, script en línea bloqueado); cross-spawn 7.1.2 y subidas menores (+2,7 kB gzip, 38 avisos de obsoleto de svelte-check pendientes); auditoría semanal sin bloquear por altas de desarrollo (0.9.1).
