@@ -149,8 +149,7 @@ svg.ic {
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
-.t-seccion,
-h2.sec {
+.t-seccion {
   font-family: var(--font-marcador);
   font-size: 14px;
   line-height: 20px;
@@ -158,6 +157,34 @@ h2.sec {
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--md-sys-color-on-surface-variant);
+}
+/* Título de sección: más carácter que .t-seccion, con una marca primary delante (como la línea de tiro) */
+h2.sec {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-marcador);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface);
+}
+h2.sec::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--md-sys-color-primary);
+}
+/* Sección en superficie tonal (Ajustes, Configurar, Estadísticas): solo pone la superficie; el hueco interno es de
+   cada pantalla. Los controles de dentro van en surface-container-lowest y destacan sobre ella. */
+.seccion {
+  background: var(--md-sys-color-surface-container-low);
+  border-radius: var(--shape-m);
+  padding: 16px;
 }
 .t-titulo-tablero {
   font-size: 22px;

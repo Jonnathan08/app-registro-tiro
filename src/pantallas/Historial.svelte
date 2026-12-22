@@ -159,7 +159,7 @@
   {#if !estado.historial.length}
     <div class="vacio">
       <Icono nombre="historial" clase="grande" />
-      <h2 class="sec">Todavía no hay sesiones guardadas</h2>
+      <h2 class="t-seccion">Todavía no hay sesiones guardadas</h2>
       <p class="t-body-s">
         Cuando termines una sesión aparecerá aquí, con su hoja de puntuación y las opciones para exportarla.
       </p>

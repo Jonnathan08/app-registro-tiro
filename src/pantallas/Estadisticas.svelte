@@ -224,7 +224,7 @@
         {/if}
       </div>
     {:else}
-      <section aria-labelledby="t-records">
+      <section class="seccion" aria-labelledby="t-records">
         <h2 id="t-records" class="sec">Récords</h2>
         <dl class="records">
           {#each casillas as k (k.rotulo)}
@@ -254,7 +254,7 @@
         </dl>
       </section>
 
-      <section aria-labelledby="t-agrupacion">
+      <section class="seccion" aria-labelledby="t-agrupacion">
         <h2 id="t-agrupacion" class="sec">Agrupación</h2>
         {#if !puntos.length}
           <p class="t-body-s">
@@ -303,7 +303,7 @@
         {/if}
       </section>
 
-      <section aria-labelledby="t-zonas">
+      <section class="seccion" aria-labelledby="t-zonas">
         <h2 id="t-zonas" class="sec">Puntos por zona</h2>
         <ul class="zonas">
           {#each zonas as z (z.etiqueta)}
@@ -322,7 +322,7 @@
       </section>
     {/if}
 
-    <section aria-labelledby="t-semanas">
+    <section class="seccion" aria-labelledby="t-semanas">
       <h2 id="t-semanas" class="sec">Flechas por semana</h2>
       <div class="semanas" aria-hidden="true" style:height="{ALTO + 22}px">
         {#if promSemana !== null}
@@ -363,7 +363,7 @@
       </p>
     </section>
 
-    <section aria-labelledby="t-medallas">
+    <section class="seccion" aria-labelledby="t-medallas">
       <h2 id="t-medallas" class="sec" tabindex="-1" bind:this={tituloMedallas}>Medallas</h2>
       <p class="t-body-s">
         Con todo tu historial: los filtros de arriba no las cambian. Cuentan las sesiones guardadas.
@@ -406,8 +406,8 @@
   .cuerpo {
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    padding: 20px 16px 24px;
+    gap: 12px;
+    padding: 16px 16px 24px;
   }
   section {
     display: flex;

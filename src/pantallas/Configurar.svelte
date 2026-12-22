@@ -63,7 +63,7 @@
 <Marcador {cifras} etiqueta="Formato de la sesión" />
 
 <div class="cuerpo">
-  <section class="grupo">
+  <section class="grupo seccion">
     <h2 class="sec">Perfil</h2>
     <Segmentado
       etiqueta="Perfil de sesión"
@@ -87,7 +87,7 @@
     </p>
   </section>
 
-  <section class="grupo">
+  <section class="grupo seccion">
     <h2 class="sec">Distancia</h2>
     <label class="caja-cifra" class:error={!distanciaValida}>
       <span class="texto">Distancia de tiro<span class="oculto"> en metros</span></span>
@@ -123,7 +123,7 @@
     </div>
   </section>
 
-  <section class="grupo">
+  <section class="grupo seccion">
     <h2 class="sec">Diana</h2>
     <Segmentado
       etiqueta="Tamaño de la diana"
@@ -134,7 +134,7 @@
   </section>
 
   {#if c.perfil === 'abierto'}
-    <section class="grupo">
+    <section class="grupo seccion">
       <h2 class="sec">Formato</h2>
       {#each FORMATO as campo (campo.clave)}
         <div class="contador">
@@ -173,8 +173,8 @@
   .cuerpo {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 18px 16px 0;
+    gap: 12px;
+    padding: 16px 16px 0;
   }
   .grupo h2 {
     margin: 0;
