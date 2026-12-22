@@ -1,5 +1,6 @@
 // Importación del CSV que genera exportar.ts, para restaurar sesiones (p. ej. en un teléfono nuevo).
 import { DIANAS } from './diana';
+import { fechaMedia } from './formato';
 import { COLUMNAS, COLUMNAS_MIRA } from './exportar';
 import { unaPorDistancia, validarMarca, type MarcaMira } from './mira';
 import { LIBRE_MAX_FLECHAS, LIMITES, PERFILES, VERSION_DATOS, type Flecha, type Perfil, type Sesion } from './modelo';
@@ -23,7 +24,7 @@ export async function leerArchivo(a: Pick<Blob, 'size' | 'text'>): Promise<strin
   } catch (e) {
     // P. ej. un archivo de Drive que ya no está disponible: no es un fallo del almacenamiento
     console.error(e);
-    throw new ErrorImportacion('No se pudo leer el archivo.');
+    throw new ErrorImportacion('No se pudo leer el archivo. Vuelve a elegirlo.');
   }
 }
 
@@ -63,6 +64,9 @@ export function leerCSV(texto: string): string[][] {
 
 type Columna = (typeof COLUMNAS)[number];
 
+/** Valor citado en un mensaje de error, recortado para que el aviso no se desborde. */
+const citar = (v: string) => (v.length > 20 ? `${v.slice(0, 20)}…` : v);
+
 /**
  * Reconstruye las sesiones de un CSV exportado por la app. Lanza un ErrorImportacion con un mensaje legible si el
  * archivo no tiene el formato esperado: valores fuera de los límites de la app, X que no vale 10, rondas o flechas
@@ -84,14 +88,14 @@ export function deCSV(texto: string): Sesion[] {
     const num = (c: Columna, min: number, max: number, entero = false) => {
       const x = Number(v(c));
       if (v(c) === '' || !Number.isFinite(x) || x < min || x > max || (entero && !Number.isInteger(x)))
-        throw new ErrorImportacion(`Línea ${n}: valor no válido en ${c} («${v(c)}»).`);
+        throw new ErrorImportacion(`Línea ${n}: valor no válido en ${c} («${citar(v(c))}»).`);
       return x;
     };
     const entero = (c: Columna, min: number, max: number) => num(c, min, max, true);
     const opcional = (c: Columna) => (v(c) === '' ? null : num(c, -1e4, 1e4));
     const bit = (c: Columna) => {
       if (!['', '0', '1'].includes(v(c)))
-        throw new ErrorImportacion(`Línea ${n}: valor no válido en ${c} («${v(c)}»).`);
+        throw new ErrorImportacion(`Línea ${n}: valor no válido en ${c} («${citar(v(c))}»).`);
       return v(c) === '1';
     };
 
@@ -100,12 +104,13 @@ export function deCSV(texto: string): Sesion[] {
     let g = sesiones.get(id);
     if (!g) {
       const perfil = v('perfil') as Perfil;
-      if (!PERFILES.includes(perfil)) throw new ErrorImportacion(`Línea ${n}: perfil desconocido («${v('perfil')}»).`);
+      if (!PERFILES.includes(perfil))
+        throw new ErrorImportacion(`Línea ${n}: perfil desconocido («${citar(v('perfil'))}»).`);
       const dianaCm = num('diana_cm', 0, 1000);
       const diana = DIANAS.find((d) => d.cm === dianaCm);
-      if (!diana) throw new ErrorImportacion(`Línea ${n}: diana desconocida («${v('diana_cm')}»).`);
+      if (!diana) throw new ErrorImportacion(`Línea ${n}: diana desconocida («${citar(v('diana_cm'))}»).`);
       if (Number.isNaN(Date.parse(v('fecha'))))
-        throw new ErrorImportacion(`Línea ${n}: fecha no válida («${v('fecha')}»).`);
+        throw new ErrorImportacion(`Línea ${n}: fecha no válida («${citar(v('fecha'))}»).`);
       const libre = perfil === 'libre';
       g = {
         s: {
@@ -137,7 +142,7 @@ export function deCSV(texto: string): Sesion[] {
     const puntaje = entero('puntaje', 0, 10);
     const esX = bit('es_x');
     if (esX && puntaje !== 10)
-      throw new ErrorImportacion(`Línea ${n}: una X tiene que valer 10 (puntaje «${v('puntaje')}»).`);
+      throw new ErrorImportacion(`Línea ${n}: una X tiene que valer 10 (puntaje «${citar(v('puntaje'))}»).`);
     const flecha: Flecha = { puntaje, x: esX, pos: x !== null && y !== null ? { x, y } : null };
     if (bit('corregida')) flecha.corregida = true;
     const libre = g.s.perfil === 'libre';
@@ -155,7 +160,7 @@ export function deCSV(texto: string): Sesion[] {
 
   // Numeración seguida desde 1: un hueco es un archivo cortado o editado (antes se compactaba en silencio)
   for (const { s, rondas } of sesiones.values()) {
-    const dia = s.fecha.slice(0, 10);
+    const dia = fechaMedia(s.fecha);
     const falta = (m: Map<number, unknown>) => [...Array(m.size).keys()].map((k) => k + 1).find((k) => !m.has(k));
     const r = falta(rondas);
     if (r) throw new ErrorImportacion(`Sesión del ${dia}: falta la ronda ${r}.`);
@@ -204,7 +209,7 @@ export function deCSVMira(texto: string): MarcaMira[] {
     });
     if (!m)
       throw new ErrorImportacion(
-        `Línea ${n}: marca no válida (distancia «${fila[i('distancia_m')] ?? ''}», elevación «${fila[i('elevacion')] ?? ''}»).`,
+        `Línea ${n}: marca no válida (distancia «${citar(fila[i('distancia_m')] ?? '')}», elevación «${citar(fila[i('elevacion')] ?? '')}»).`,
       );
     marcas.push(m);
   });

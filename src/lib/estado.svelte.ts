@@ -99,6 +99,8 @@ class Estado {
       return true;
     } catch (e) {
       console.error(e);
+      // Tras un Terminar fallido, un fallo nuevo (p. ej. al seguir anotando) vuelve a 'sesion': el arquero cambió
+      // de intención y Reintentar ya solo guarda
       this.errorGuardado = 'sesion';
       this.fallosGuardado++;
       return false;

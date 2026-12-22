@@ -47,6 +47,8 @@
     if (r === 'descargado') estado.avisar(archivos.length > 1 ? 'Archivos descargados' : 'Archivo descargado');
   }
 
+  const hayDatos = $derived(!!(estado.historial.length || estado.activa || estado.marcas.length));
+
   let archivo: HTMLInputElement;
   let importando = $state(false);
   async function importar() {
@@ -182,9 +184,10 @@
 
   <section class="grupo">
     <h2 class="sec">Datos</h2>
-    {#if estado.persistente === true}
+    <!-- Sin datos no se pide la protección: no hay nada que proteger ni que decir -->
+    {#if hayDatos && estado.persistente === true}
       <p class="t-body-s">Almacenamiento protegido: el navegador no borrará tus datos para liberar espacio.</p>
-    {:else if estado.persistente === false}
+    {:else if hayDatos && estado.persistente === false}
       <p class="t-body-s">
         Almacenamiento sin proteger: el navegador podría borrar tus datos si el teléfono se queda sin espacio. La app lo
         vuelve a pedir cada vez que se abre.

@@ -104,6 +104,7 @@ describe('deCSV estricto', () => {
     falla(editar(base(), 2, 'rondas', '37'), /Línea 2: valor no válido en rondas/);
     falla(editar(base(), 2, 'flechas_por_ronda', '13'), /Línea 2: valor no válido en flechas_por_ronda/);
     falla(editar(base(), 3, 'puntaje', '9.5'), /Línea 3: valor no válido en puntaje/);
+    falla(editar(base(), 3, 'puntaje', 'x'.repeat(50)), new RegExp(`«${'x'.repeat(20)}…»`));
   });
 
   it('una X solo vale 10, y es_x y corregida solo admiten 0 o 1', () => {
@@ -119,7 +120,7 @@ describe('deCSV estricto', () => {
 
   it('rechaza flechas repetidas y huecos en la numeración', () => {
     falla(editar(base(), 3, 'flecha', '1'), /Línea 3: la flecha 1 de la ronda 1 está repetida/);
-    falla(quitar(base(), 3), /Sesión del 2026-10-04: falta la flecha 2 de la ronda 1/);
+    falla(quitar(base(), 3), /Sesión del 4 oct 2026: falta la flecha 2 de la ronda 1/);
     const sinRonda1 = quitar(base(), 2, 3, 4);
     falla(sinRonda1, /falta la ronda 1/);
   });
