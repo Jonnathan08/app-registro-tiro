@@ -7,7 +7,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import Barra from '../componentes/Barra.svelte';
-  import Icono from '../componentes/Icono.svelte';
+  import Vacio from '../componentes/Vacio.svelte';
   import MapaCalor from '../componentes/MapaCalor.svelte';
   import Marcador, { type Cifra } from '../componentes/Marcador.svelte';
   import Medallas from '../componentes/Medallas.svelte';
@@ -171,14 +171,10 @@
 <Barra titulo="Estadísticas" subtitulo={grupos.length ? resumenFiltro : undefined} fija />
 
 {#if !grupos.length}
-  <div class="vacio">
-    <Icono nombre="estadisticas" clase="grande" />
-    <h2 class="sec">Todavía no hay estadísticas</h2>
-    <p class="t-body-s">
-      Cuando guardes tu primera sesión verás aquí tus récords, tu agrupación, cuántas flechas tiras cada semana y tus
-      medallas.
-    </p>
-  </div>
+  <Vacio
+    titulo="Todavía no hay estadísticas"
+    texto="Cuando guardes tu primera sesión verás aquí tus récords, tu agrupación, cuántas flechas tiras cada semana y tus medallas."
+  />
 {:else}
   <section class="tablero filtros" aria-label="Filtros">
     <div class="chips" role="group" aria-label="Periodo">
@@ -374,25 +370,6 @@
 {/if}
 
 <style>
-  .vacio {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 8px;
-    padding: 48px 32px;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .vacio p,
-  .vacio h2 {
-    margin: 0;
-    max-width: 32ch;
-  }
-  .vacio :global(.grande) {
-    width: 48px;
-    height: 48px;
-    fill: currentColor;
-  }
   .filtros {
     background: var(--tablero-fondo);
     color: var(--tablero-texto);

@@ -6,6 +6,7 @@
   import LibretaMira from '../componentes/LibretaMira.svelte';
   import Hoja from '../componentes/Hoja.svelte';
   import Icono from '../componentes/Icono.svelte';
+  import Vacio from '../componentes/Vacio.svelte';
   import Marcador, { type Cifra } from '../componentes/Marcador.svelte';
   import Notas from '../componentes/Notas.svelte';
   import Resumen from '../componentes/Resumen.svelte';
@@ -336,7 +337,7 @@
       {#if sesion.registro.length}
         <Hoja registro={sesion.registro} alEditar={(i) => (editando = i)} />
       {:else}
-        <p class="t-body-s vacio">Todavía no hay rondas guardadas.</p>
+        <Vacio texto="Todavía no hay rondas guardadas. Cuando guardes una en Anotar, aparecerá aquí." />
       {/if}
 
       <Notas {sesion} alCambiar={() => estado.notas()} />
@@ -500,10 +501,6 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-  }
-  .vacio {
-    margin: 0;
-    color: var(--md-sys-color-on-surface-variant);
   }
   /* Lo que ocupa Anotar fuera de la diana o el teclado (medido en 412×915): barra 52 + marcador 90 + pestañas 48
      + margen 12 + tira 50 + separación 16 + margen inferior 65 + 20 de main + navegación (+ franja de error) */
