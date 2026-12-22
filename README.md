@@ -32,13 +32,14 @@ App web instalable para registrar sesiones de tiro con arco recurvo. Funciona si
 - Ajustes muestra cuántas sesiones y flechas hay guardadas.
 - Color de la app a elegir en Ajustes: Petróleo (predeterminado), Bosque, Violeta o Grafito, en claro u oscuro y con tres niveles de contraste. Los colores de la diana no cambian.
 - Exportación a CSV completo con el menú de compartir del teléfono (Drive, correo…). Nombre: `tiro_<fecha>_<distancia>m_<id>.csv`.
-- Importación de esos CSV en Ajustes, para recuperar el historial y las marcas de mira en otro teléfono; las sesiones que ya están no se duplican y de cada distancia se queda la marca más reciente.
+- Importación de esos CSV en Ajustes, para recuperar el historial y las marcas de mira en otro teléfono; las sesiones que ya están no se duplican y de cada distancia se queda la marca más reciente. Un archivo dañado o editado fuera de formato se rechaza entero, con la línea que falla.
 - Libreta de marcas de mira: la elevación de la mira (0 a 100, con una perilla que se gira con el dedo o con −/+) y una nota por distancia, independiente de las sesiones. Se consulta y ajusta durante la sesión desde el menú ⋮ de Anotar, con la marca de la distancia en curso destacada, y desde Ajustes, que abre la misma libreta. Exportar en Ajustes entrega también un CSV de marcas (`tiro_marcas_<fecha>.csv`).
 
 ## Seguridad
 
 - Sin analítica, sin servidores, sin fuentes ni scripts externos: la CSP solo permite recursos del propio origen, y la compilación falla si no queda en `index.html`. La fuente Barlow Condensed (OFL) va incluida en la app desde `@fontsource/barlow-condensed` (solo latin, pesos 600 y 700) y el service worker la guarda para usarla sin conexión.
-- Los datos viven en IndexedDB del teléfono; solo salen si los compartes tú.
+- Los datos viven en IndexedDB del teléfono; solo salen si los compartes tú. La app pide al navegador almacenamiento persistente (que no los borre si falta espacio) y Ajustes muestra si lo concedió.
+- Si un guardado falla, una franja lo dice hasta que se guarde, con «Reintentar»; lo anotado sigue en pantalla.
 - Dependencias con versión fija y `ignore-scripts` en `.npmrc` (ningún paquete ejecuta código al instalarse).
 - Acciones de GitHub fijadas por hash de commit.
 - CI (GitHub Actions): cada pull request a `main` corre `npm audit` (bloquea si hay vulnerabilidades altas en lo que llega al teléfono o críticas en cualquier dependencia; las altas de herramientas de desarrollo quedan como aviso), formato y lint, pruebas, chequeo de tipos y compilación; al integrar en `main` se publica en GitHub Pages. Cada lunes, otro workflow repite la auditoría sin compilar ni publicar.
@@ -101,6 +102,8 @@ Una fila por flecha; los datos de la sesión y las notas se repiten en cada fila
 | `x_mm`, `y_mm`                                            | Impacto en mm desde el centro, x a la derecha, y hacia arriba; vacío si se ingresó a mano                  |
 | `corregida`                                               | 1 si el valor se corrigió con el teclado después de registrarla; en ese caso `x_mm` y `y_mm` quedan vacíos |
 | `notas_personales`, `notas_entrenador`                    | Notas de la sesión                                                                                         |
+
+Al importar se valida cada línea: distancia de 1 a 150 m, de 1 a 36 rondas y de 1 a 12 flechas por ronda (en Libre, hasta 24 flechas por ronda y sin límite práctico de rondas), puntajes enteros de 0 a 10, `es_x` solo con 10, `es_x` y `corregida` solo 0 o 1, y rondas y flechas numeradas seguidas desde 1, sin repetir. La fecha se guarda en ISO. Máximo 10 MB por archivo.
 
 Se usa CSV porque los navegadores basados en Chromium (Chrome, Brave) no permiten compartir archivos `.json`.
 

@@ -89,7 +89,20 @@ export async function borrarMarca(distanciaM: number): Promise<void> {
   await (await base()).delete('marcas', distanciaM);
 }
 
-/** Pide al navegador que no borre los datos cuando falte espacio. */
-export async function pedirPersistencia(): Promise<boolean> {
-  return (await navigator.storage?.persist?.()) ?? false;
+/** Pide al navegador que no borre los datos si falta espacio. null: no admitido o falló (nunca lanza). */
+export async function pedirPersistencia(): Promise<boolean | null> {
+  try {
+    return (await navigator.storage?.persist?.()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Si el almacenamiento ya está protegido. null: no admitido o falló (nunca lanza). */
+export async function persistente(): Promise<boolean | null> {
+  try {
+    return (await navigator.storage?.persisted?.()) ?? null;
+  } catch {
+    return null;
+  }
 }

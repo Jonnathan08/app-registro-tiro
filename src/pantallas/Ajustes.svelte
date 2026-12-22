@@ -7,7 +7,7 @@
   import { estado } from '../lib/estado.svelte';
   import { totalesHistorial } from '../lib/modelo';
   import { aCSV, compartirVarios, marcasACSV, nombreArchivoMira } from '../lib/exportar';
-  import { deArchivo } from '../lib/importar';
+  import { deArchivo, ErrorImportacion, leerArchivo } from '../lib/importar';
   import type { MarcaMira } from '../lib/mira';
   import type { Sesion } from '../lib/modelo';
   import {
@@ -47,6 +47,8 @@
     if (r === 'descargado') estado.avisar(archivos.length > 1 ? 'Archivos descargados' : 'Archivo descargado');
   }
 
+  const hayDatos = $derived(!!(estado.historial.length || estado.activa || estado.marcas.length));
+
   let archivo: HTMLInputElement;
   let importando = $state(false);
   async function importar() {
@@ -58,7 +60,21 @@
       const sesiones: Sesion[] = [],
         marcas: MarcaMira[] = [];
       for (const a of lista) {
-        const r = deArchivo(await a.text());
+        let r;
+        try {
+          r = deArchivo(await leerArchivo(a));
+        } catch (e) {
+          if (!(e instanceof ErrorImportacion)) throw e;
+          console.error(e);
+          estado.avisar(
+            lista.length > 1
+              ? `No se importó ningún archivo. «${a.name}»: ${e.message}`
+              : `No se pudo importar. ${e.message}`,
+            undefined,
+            8000,
+          );
+          return;
+        }
         sesiones.push(...r.sesiones);
         marcas.push(...r.marcas);
       }
@@ -85,9 +101,14 @@
       }
       estado.avisar(partes.join(' · '));
     } catch (e) {
+      // Lo que queda aquí es del almacenamiento (o inesperado): su mensaje técnico no se enseña
       console.error(e);
       estado.avisar(
-        e instanceof Error && e.message ? `No se pudo importar: ${e.message}` : 'No se pudo importar el archivo.',
+        e instanceof DOMException
+          ? 'No se pudieron guardar las sesiones importadas. Revisa el espacio libre del teléfono.'
+          : 'No se pudo importar el archivo.',
+        undefined,
+        8000,
       );
     } finally {
       importando = false;
@@ -163,6 +184,15 @@
 
   <section class="grupo">
     <h2 class="sec">Datos</h2>
+    <!-- Sin datos no se pide la protección: no hay nada que proteger ni que decir -->
+    {#if hayDatos && estado.persistente === true}
+      <p class="t-body-s">Almacenamiento protegido: el navegador no borrará tus datos para liberar espacio.</p>
+    {:else if hayDatos && estado.persistente === false}
+      <p class="t-body-s">
+        Almacenamiento sin proteger: el navegador podría borrar tus datos si el teléfono se queda sin espacio. La app lo
+        vuelve a pedir cada vez que se abre.
+      </p>
+    {/if}
     <button
       type="button"
       class="btn contorno estado ancho"
@@ -170,7 +200,7 @@
       onclick={exportarTodo}><Icono nombre="compartir" />Exportar sesiones y marcas</button
     >
     <button type="button" class="btn contorno estado ancho" disabled={importando} onclick={() => archivo.click()}
-      ><Icono nombre="importar" />Importar copia (CSV)</button
+      ><Icono nombre="importar" />{importando ? 'Importando…' : 'Importar copia (CSV)'}</button
     >
     <input bind:this={archivo} type="file" accept=".csv,text/csv" multiple hidden onchange={importar} />
     <p class="t-body-s">

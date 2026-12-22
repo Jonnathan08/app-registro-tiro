@@ -494,7 +494,9 @@
   /* Lo que ocupa Anotar fuera de la diana o el teclado: barra 52 + marcador 80 + pestañas 48 + margen 12 + tira 50
      + separación 16 + margen inferior 65 + 20 de main + navegación */
   .pagina {
-    --resto: calc(343px + var(--alto-nav) + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+    --resto: calc(
+      343px + var(--alto-nav) + var(--alto-franja) + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)
+    );
     /* Teclas lo más altas posible (de 56 a 76 px) sin desplazar: 4 filas y 3 separaciones de 8 */
     --alto-tecla: clamp(56px, calc((100dvh - var(--resto) - 24px) / 4), 76px);
   }
@@ -614,7 +616,7 @@
 
   /* Lo enfocado nunca queda debajo de la barra fija */
   :global(html:has(.acciones-fijas)) {
-    scroll-padding-bottom: calc(var(--alto-nav) + 96px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--alto-nav) + var(--alto-franja) + 96px + env(safe-area-inset-bottom, 0px));
   }
   .acciones-fijas {
     position: fixed;

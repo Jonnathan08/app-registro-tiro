@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.10.0 — 2026-12-22
+
+- Si no se puede guardar, una franja lo dice hasta que se guarde, con «Reintentar» (antes, un aviso de 3 s). Si lo que falló fue terminar la sesión, «Reintentar» la termina; la ronda a medias ya no se pierde.
+- La app pide al navegador que no borre tus datos si el teléfono se queda sin espacio, también al abrirse. Ajustes muestra si el almacenamiento está protegido.
+- La importación rechaza archivos dañados o editados fuera de formato (fechas, límites de la app, X que no vale 10, rondas o flechas repetidas o con huecos) y archivos de más de 10 MB, con un mensaje que dice qué falla y en qué línea. Los CSV exportados por la app entran igual.
+
 ## 0.9.1 — 2026-12-22
 
 - Seguridad: la política de seguridad del contenido (CSP) vuelve a aplicarse en la app publicada. Desde el 12 de noviembre no se incluía por un cambio de formato en `index.html`; ahora la compilación falla si falta.

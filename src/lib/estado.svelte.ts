@@ -49,6 +49,15 @@ class Estado {
   cargado = $state(false);
   /** Error al abrir el almacenamiento: la app no puede funcionar sin él. */
   error = $state<string | null>(null);
+  /**
+   * La sesión activa tiene cambios sin guardar; dura hasta el siguiente guardado correcto. 'terminar' si lo que
+   * falló fue terminarla: entonces Reintentar la termina.
+   */
+  errorGuardado = $state<'sesion' | 'terminar' | null>(null);
+  /** Guardados fallidos seguidos (para que la franja diga «Sigue sin guardarse»). */
+  fallosGuardado = $state(0);
+  /** Si el navegador protege los datos para no borrarlos al faltar espacio. null: desconocido o no admitido. */
+  persistente = $state<boolean | null>(null);
 
   async cargar() {
     this.error = null;
@@ -58,6 +67,7 @@ class Estado {
       this.activa = todas.find((s) => !s.terminada) ?? null;
       this.historial = todas.filter((s) => s.terminada);
       this.cargado = true;
+      void this.asegurarPersistencia(todas.length > 0 || marcas.length > 0);
     } catch (e) {
       console.error(e);
       this.error =
@@ -69,17 +79,48 @@ class Estado {
     this.aviso = { texto, n: (this.aviso?.n ?? 0) + 1, accion, duracion };
   }
 
-  /** Guarda la sesión activa. Si falla, avisa y devuelve false (lo hecho sigue en pantalla). */
+  /** Consulta la protección del almacenamiento y, si no está concedida y `pedir`, la pide. */
+  private async asegurarPersistencia(pedir: boolean) {
+    let p = await almacen.persistente();
+    if (p === false && pedir) p = await almacen.pedirPersistencia();
+    this.persistente = p;
+  }
+
+  /**
+   * Guarda la sesión activa (entera: un acierto cubre los fallos anteriores). Si falla, deja `errorGuardado`
+   * (la franja lo muestra hasta que un guardado salga bien) y devuelve false; lo hecho sigue en pantalla.
+   */
   private async persistir(): Promise<boolean> {
     if (!this.activa) return true;
     try {
       await almacen.guardar($state.snapshot(this.activa));
+      this.errorGuardado = null;
+      this.fallosGuardado = 0;
       return true;
     } catch (e) {
       console.error(e);
-      this.avisar('No se pudo guardar. Revisa el espacio libre del teléfono.');
+      // Tras un Terminar fallido, un fallo nuevo (p. ej. al seguir anotando) vuelve a 'sesion': el arquero cambió
+      // de intención y Reintentar ya solo guarda
+      this.errorGuardado = 'sesion';
+      this.fallosGuardado++;
       return false;
     }
+  }
+
+  /** Reintento desde la franja: repite Terminar si eso falló; si no, guarda la sesión activa. */
+  async reintentarGuardado(): Promise<boolean> {
+    if (!this.activa) {
+      this.errorGuardado = null;
+      this.fallosGuardado = 0;
+      return true;
+    }
+    if (this.errorGuardado === 'terminar') {
+      await this.terminar();
+      return this.errorGuardado === null;
+    }
+    const ok = await this.persistir();
+    if (ok) this.avisar('Guardado');
+    return ok;
   }
 
   async empezar(c: Configuracion) {
@@ -91,7 +132,7 @@ class Estado {
     this.config = c;
     this.activa = nuevaSesion(c);
     await this.persistir();
-    void almacen.pedirPersistencia();
+    void this.asegurarPersistencia(true);
   }
 
   async marcar(f: Flecha) {
@@ -152,13 +193,17 @@ class Estado {
     const s = this.activa;
     if (!s) return;
     // Una ronda a medias se guarda tal cual al terminar
-    if (s.enCurso.length) {
+    const aMedias = s.enCurso.length > 0;
+    if (aMedias) {
       s.registro.push({ flechas: s.enCurso });
       s.enCurso = [];
     }
     s.terminada = true;
     if (!(await this.persistir())) {
+      // La sesión queda como antes de pulsar: la ronda a medias vuelve a estar en curso
       s.terminada = false;
+      if (aMedias) s.enCurso = s.registro.pop()!.flechas;
+      this.errorGuardado = 'terminar';
       return;
     }
     const plano = $state.snapshot(s);
@@ -201,6 +246,8 @@ class Estado {
     if (nuevas.length) {
       await almacen.guardarVarias(nuevas);
       this.historial = [...this.historial, ...nuevas].sort((a, b) => b.fecha.localeCompare(a.fecha));
+      // Teléfono nuevo restaurando una copia: protegerla ya, sin esperar a la próxima apertura
+      void this.asegurarPersistencia(true);
     }
     return { nuevas: nuevas.length, repetidas: unicas.length - nuevas.length };
   }
@@ -245,6 +292,7 @@ class Estado {
     const { guardar, ...cuentas } = fusionar(this.marcas, ms);
     if (guardar.length) {
       await almacen.guardarMarcas(guardar);
+      void this.asegurarPersistencia(true);
       const d = new Set(guardar.map((m) => m.distanciaM));
       this.marcas = ordenarMarcas([...this.marcas.filter((m) => !d.has(m.distanciaM)), ...guardar]);
     }
@@ -266,6 +314,8 @@ class Estado {
   async descartar() {
     if (!this.activa || !(await this.borrar(this.activa.id))) return;
     this.activa = null;
+    this.errorGuardado = null;
+    this.fallosGuardado = 0;
     this.avisar('Sesión descartada');
   }
 

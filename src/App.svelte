@@ -2,6 +2,7 @@
   import { tick } from 'svelte';
   import Aviso from './componentes/Aviso.svelte';
   import Entrada from './componentes/Entrada.svelte';
+  import FranjaGuardado from './componentes/FranjaGuardado.svelte';
   import Icono, { type NombreIcono } from './componentes/Icono.svelte';
   import { capa } from './lib/atras';
   import { estado, type Pantalla } from './lib/estado.svelte';
@@ -70,6 +71,7 @@
   {/if}
 </main>
 
+<FranjaGuardado />
 <Aviso />
 <Entrada />
 
@@ -91,7 +93,7 @@
   main {
     max-width: 600px;
     margin: 0 auto;
-    padding-bottom: calc(var(--alto-nav) + 20px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--alto-nav) + var(--alto-franja) + 20px + env(safe-area-inset-bottom, 0px));
   }
   .cargando {
     text-align: center;

@@ -11,6 +11,10 @@
   --shape-full: 999px;
   /* Altura de la navegación inferior (sin la zona segura) */
   --alto-nav: 76px;
+  /* Barra fija Deshacer / Guardar ronda de Registro, y franja de error de guardado (0 si no se ve) */
+  --alto-acciones: 77px;
+  --alto-franja-error: 64px;
+  --alto-franja: 0px;
   /* Diana World Archery: colores fijos, no dependen del tema */
   --diana-blanco: #ffffff;
   --diana-negro: #231f20;
@@ -601,4 +605,9 @@ h2.sec {
 
 h2.sec {
   margin: 8px 0 0;
+}
+
+/* Con la franja «No se pudo guardar» visible, lo que se ancla abajo deja su sitio */
+html:has(.franja-guardado) {
+  --alto-franja: var(--alto-franja-error);
 }

@@ -9,6 +9,7 @@ vi.mock('./almacen', () => ({
   listar: vi.fn(async () => []),
   borrar: vi.fn(async () => {}),
   pedirPersistencia: vi.fn(async () => true),
+  persistente: vi.fn(async () => false),
   listarMarcas: vi.fn(async () => []),
   guardarMarca: vi.fn(async () => {}),
   guardarMarcas: vi.fn(async () => {}),
@@ -25,6 +26,9 @@ beforeEach(async () => {
   estado.detalle = null;
   estado.aviso = null;
   estado.marcas = [];
+  estado.errorGuardado = null;
+  estado.fallosGuardado = 0;
+  estado.persistente = null;
   await estado.cargar();
 });
 
@@ -87,13 +91,74 @@ describe('estado', () => {
     expect(() => structuredClone(guardada)).not.toThrow();
   });
 
-  it('si no se puede guardar, avisa y no confirma la ronda', async () => {
+  it('si no se puede guardar, deja la franja (sin aviso) hasta el siguiente guardado correcto', async () => {
     await estado.empezar(abierto);
     for (const p of [9, 8, 7]) await estado.marcar(f(p));
     vi.mocked(almacen.guardar).mockRejectedValueOnce(new Error('cuota'));
     vi.spyOn(console, 'error').mockImplementationOnce(() => {});
     await estado.guardarRonda();
-    expect(estado.aviso?.texto).toMatch(/No se pudo guardar/);
+    expect(estado.errorGuardado).toBe('sesion');
+    expect(estado.fallosGuardado).toBe(1);
+    expect(estado.aviso).toBeNull();
+    await estado.marcar(f(10));
+    expect(estado.errorGuardado).toBeNull();
+    expect(estado.fallosGuardado).toBe(0);
+  });
+
+  it('reintentarGuardado guarda la sesión entera; si vuelve a fallar, sigue la franja', async () => {
+    await estado.empezar(abierto);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(almacen.guardar).mockRejectedValueOnce(new Error('cuota'));
+    await estado.marcar(f(9));
+    vi.mocked(almacen.guardar).mockRejectedValueOnce(new Error('cuota'));
+    expect(await estado.reintentarGuardado()).toBe(false);
+    expect(estado.fallosGuardado).toBe(2);
+    expect(await estado.reintentarGuardado()).toBe(true);
+    expect(vi.mocked(almacen.guardar).mock.lastCall![0].enCurso).toEqual([f(9)]);
+    expect(estado.errorGuardado).toBeNull();
+    expect(estado.aviso?.texto).toBe('Guardado');
+    vi.mocked(console.error).mockRestore();
+  });
+
+  it('descartar tras un fallo quita la franja', async () => {
+    await estado.empezar(abierto);
+    vi.mocked(almacen.guardar).mockRejectedValueOnce(new Error('cuota'));
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+    await estado.marcar(f(9));
+    await estado.descartar();
+    expect(estado.errorGuardado).toBeNull();
+  });
+
+  it('cargar con datos pide proteger el almacenamiento si no lo está', async () => {
+    vi.mocked(almacen.listar).mockResolvedValueOnce([{ ...nuevaSesion(abierto), terminada: true }]);
+    await estado.cargar();
+    await vi.waitFor(() => expect(estado.persistente).toBe(true));
+    expect(almacen.pedirPersistencia).toHaveBeenCalledOnce();
+  });
+
+  it('cargar sin datos, o ya protegido, no lo pide', async () => {
+    await vi.waitFor(() => expect(estado.persistente).toBe(false));
+    expect(almacen.pedirPersistencia).not.toHaveBeenCalled();
+    vi.mocked(almacen.persistente).mockResolvedValueOnce(true);
+    vi.mocked(almacen.listar).mockResolvedValueOnce([{ ...nuevaSesion(abierto), terminada: true }]);
+    await estado.cargar();
+    await vi.waitFor(() => expect(estado.persistente).toBe(true));
+    expect(almacen.pedirPersistencia).not.toHaveBeenCalled();
+  });
+
+  it('importar con éxito pide proteger el almacenamiento (teléfono nuevo)', async () => {
+    await vi.waitFor(() => expect(estado.persistente).toBe(false));
+    await estado.importar([{ ...nuevaSesion(abierto), terminada: true }]);
+    await vi.waitFor(() => expect(estado.persistente).toBe(true));
+    expect(almacen.pedirPersistencia).toHaveBeenCalledOnce();
+  });
+
+  it('si el navegador no admite la protección, queda desconocida', async () => {
+    vi.mocked(almacen.persistente).mockResolvedValueOnce(null);
+    await estado.cargar();
+    await vi.waitFor(() => expect(almacen.persistente).toHaveBeenCalledTimes(2));
+    await Promise.resolve();
+    expect(estado.persistente).toBeNull();
   });
 
   it('editarRonda exige el mismo número de flechas', async () => {
@@ -249,7 +314,7 @@ describe('medallas al terminar', () => {
     expect(estado.aviso?.duracion).toBeUndefined();
   });
 
-  it('si no se puede guardar, no hay aviso de medalla y el historial no cambia', async () => {
+  it('si no se puede guardar, no hay aviso de medalla y la sesión queda como antes de terminar', async () => {
     estado.historial = [1, 2, 3, 4].map(terminada);
     await estado.empezar(abierto);
     await estado.marcar(f(9));
@@ -257,8 +322,24 @@ describe('medallas al terminar', () => {
     vi.spyOn(console, 'error').mockImplementationOnce(() => {});
     await estado.terminar();
     expect(estado.historial).toHaveLength(4);
-    expect(estado.activa).not.toBeNull();
-    expect(estado.aviso?.texto).toBe('No se pudo guardar. Revisa el espacio libre del teléfono.');
+    expect(estado.activa!.terminada).toBe(false);
+    expect(estado.activa!.enCurso).toEqual([f(9)]);
+    expect(estado.activa!.registro).toEqual([]);
+    expect(estado.errorGuardado).toBe('terminar');
+    expect(estado.aviso).toBeNull();
+  });
+
+  it('Reintentar tras un Terminar fallido termina la sesión', async () => {
+    await estado.empezar(abierto);
+    await estado.marcar(f(9));
+    vi.mocked(almacen.guardar).mockRejectedValueOnce(new Error('cuota'));
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+    await estado.terminar();
+    expect(await estado.reintentarGuardado()).toBe(true);
+    expect(estado.activa).toBeNull();
+    expect(estado.errorGuardado).toBeNull();
+    expect(estado.pantalla).toBe('historial');
+    expect(estado.detalle?.registro).toEqual([{ flechas: [f(9)] }]);
   });
 
   it('«Ver» no hace nada si ya se empezó otra sesión', async () => {

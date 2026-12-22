@@ -108,6 +108,9 @@ describe.each(LISTA)('contraste de %s', (p) => {
     expect(c('on-tertiary-container', 'tertiary-container'), 'tertiary-container').toBeGreaterThanOrEqual(4.5);
     // Acción del Aviso
     expect(c('inverse-primary', 'inverse-surface'), 'acción del aviso').toBeGreaterThanOrEqual(4.5);
+    // Franja «No se pudo guardar»: texto y botón Reintentar invertido (on-error-container de fondo, el color de la
+    // franja de texto); así el botón también se separa de la franja (con .peligro no llegaba a 3:1)
+    expect(c('on-error-container', 'error-container'), 'texto y botón de la franja').toBeGreaterThanOrEqual(4.5);
     // Ícono oro del botón lleno, solo en claro
     if (v.startsWith('light')) expect(contraste(ORO, rgb(t.primary)), 'oro / primary').toBeGreaterThanOrEqual(3);
   });
