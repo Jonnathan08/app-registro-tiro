@@ -1,12 +1,12 @@
 # Contexto de programación — app de registro de tiro
 
 Memoria del agente `experto-programador`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-12-01 (versión 0.9.0).
+Última revisión: 2026-12-22 (versión 0.9.1).
 
 ## Pila
 
-- **Svelte 5** (runes) + **TypeScript** estricto + **Vite 8**, PWA con `vite-plugin-pwa` (Workbox, `autoUpdate`).
-- Dependencias de ejecución: **`idb`** (IndexedDB) y **`@fontsource/barlow-condensed`** 5.3.0 (fuente OFL: solo el subconjunto latin, pesos 600 y 700, woff2). Todo lo demás es de desarrollo.
+- **Svelte 5** (runes) + **TypeScript** estricto + **Vite 8** (TypeScript se queda en 6.x a propósito: la 7 no está evaluada), PWA con `vite-plugin-pwa` (Workbox, `autoUpdate`).
+- Dependencias de ejecución: **`idb`** (IndexedDB) y **`@fontsource/barlow-condensed`** 5.3.1 (fuente OFL: solo el subconjunto latin, pesos 600 y 700, woff2). Todo lo demás es de desarrollo.
 - La fuente se carga con `@font-face` propio en `src/estilos/fuentes.css` (Vite resuelve `url('@fontsource/…')`) y el precache incluye `woff2` (`globPatterns`).
 - **`@material/material-color-utilities` 0.3.0**, solo de desarrollo, la usa únicamente `scripts/generar-paletas.mjs` (la 0.4.0 no carga en Node: importaciones relativas sin extensión).
 - Pruebas con **Vitest** (`src/**/*.test.ts`, con `css: true` para poder leer los `.css` con `?raw`); tipos con `svelte-check`; **Prettier** (comillas simples, ancho 120, plugin Svelte) y **ESLint** (recomendado JS + TS + Svelte; `_` marca variables sin uso).
@@ -156,9 +156,15 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 
 - Se permiten librerías si dan mejor resultado: pocas, conocidas, mantenidas, versión exacta (`save-exact`).
 - **Nada de red en tiempo de ejecución** (analítica, CDNs, fuentes, telemetría). Los datos solo salen si el usuario comparte el CSV. La fuente va incluida en la app (auto-alojada y precacheada).
-- CSP estricta inyectada al compilar en `vite.config.ts` (`default-src 'self'`, `form-action 'none'`, `object-src 'none'`…). En desarrollo no se aplica.
+- CSP estricta (`default-src 'self'`, `form-action 'none'`, `object-src 'none'`…) inyectada al compilar como etiqueta
+  (`transformIndexHtml` → `head-prepend`); una guarda en `generateBundle` (post) hace fallar el build si falta en
+  `index.html` o va detrás de un script o link (Vite escribe las comillas simples como `&#39;`). Hasta 0.9.0 no se
+  aplicaba: un `replace` por texto exacto dejó de casar tras Prettier (2026-11-12). En desarrollo no se aplica.
+  El `style:` de Svelte usa CSSOM, que `style-src 'self'` permite; nunca `style="…"` estático ni `setAttribute('style')`.
 - `.npmrc`: `ignore-scripts=true`, `save-exact=true`, `audit=true`.
 - CI (`.github/workflows/publicar.yml`): permisos mínimos, acciones fijadas por hash; en PR corre audit (sin dev en alto y completo en crítico bloquean; completo en alto, aviso `::warning`), lint, test, check y build; en `main` además publica.
+  `auditoria.yml`: lunes 06:17 UTC y a mano, solo `npm audit` (sin `npm ci`) con los mismos tres niveles; GitHub lo
+  pausa tras 60 días sin actividad.
 - No se usa `{@html}`, `innerHTML` ni `eval` (verificado 2026-11-12).
 
 ## Riesgos aceptados
@@ -166,20 +172,19 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - Carrera de `revisar()`: si se toca Sesión y otro destino, o se pulsa atrás, antes de que llegue el `popstate` del
   `back()` interno (unos pocos ms), atrás puede quedarse una vez en Sesión en vez de salir. Comprobado en Chromium:
   solo ocurre a 0 ms (2026-11-26).
-- `npm audit` completo: 12 moderadas y 0 altas a 2026-12-01 (de `glob` y `minimatch`, solo desarrollo; antes 9
-  moderadas y 14 altas por GHSA-fc5q-39xc-vjpf en `picomatch`; el lockfile sigue en 4.0.7 y la auditoría ya no lo
-  marca: cambió la base de avisos, no el paquete, sin comprobar si el aviso se retiró o se corrigió su rango);
-  `--omit=dev` da 0. Por decisión del usuario (2026-11-17) el CI solo bloquea por altas sin dev y por
-  críticas en todo; las altas de desarrollo quedan como aviso. Una alta real en una herramienta de compilación ya no
-  detiene la publicación.
+- `npm audit` completo: 4 moderadas y 0 altas ni críticas a 2026-12-22 (de `glob` y `minimatch` vía `workbox-build`,
+  solo desarrollo; la «corrección» de npm baja vite-plugin-pwa a 1.1.0 y no se aplica); `--omit=dev` da 0.
+  `cross-spawn` 7.0.6 tuvo un aviso crítico (solo Windows) que bloqueaba el CI; corregido con 7.1.2 en 0.9.1.
+  Por decisión del usuario (2026-11-17, confirmada 2026-12-22) el CI solo bloquea por altas sin dev y por críticas en
+  todo; las altas de desarrollo quedan como aviso, y la auditoría semanal avisa sin esperar a un PR.
 
 ## Pendientes y deuda conocida
 
-- `npm audit --audit-level=high` ya sale limpio (2026-12-01, `picomatch` 4.0.7): antes, revisar el estado de
-  GHSA-fc5q-39xc-vjpf y actualizar `picomatch` si sale la 4.0.8; luego preguntar al usuario si el CI vuelve a bloquear
-  por la auditoría completa en alto.
-- Paquete JS en 62,75 kB gzip (0.9.0; +5,3 kB por el arte de las medallas): lo siguiente es cargar Estadísticas (que
-  incluye Medalla y Medallas) con `import()`, en un cambio aparte.
+- Paquete JS en 65,45 kB gzip (0.9.1; +5,3 kB por el arte de las medallas en 0.9.0 y +2,7 kB por la subida de
+  Svelte 5.63 / Vite 8.4 en 0.9.1): lo siguiente es cargar Estadísticas (que incluye Medalla y Medallas) con
+  `import()`, en un cambio aparte.
+- svelte-check (Svelte 5.63) da 38 avisos de obsoleto: 28 de `class:` (migrar a `class={{ … }}` / `clsx`) y 10 de
+  `{@const}` en runes (pasar a `$derived` o snippets). No son errores; migrar en un cambio aparte que revise también UX.
 - El gráfico de semanas de Estadísticas es propio (no usa Grafico): si aparece otro gráfico de barras desde cero,
   valorar unificarlos.
 - La cabecera de `tema.css` cita `docs/material-theme.zip`, que no existe en el repositorio.
@@ -205,3 +210,4 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - 2026-11-29 · fix/entrada-clic-fantasma · aprobado · la Entrada se salta en `click` y traga el clic fantasma si se va sola con el dedo apoyado; con emulación táctil se pasó de 10/10 sesiones no deseadas a 0/10 (0.8.1).
 - 2026-12-01 · feature/medallas · aprobado con cambios · medallas derivadas del historial sin persistir, aviso único con «Ver» y arte SVG fijo; +5,3 kB gzip, a recuperar cargando Estadísticas con `import()` (0.9.0).
 - 2026-12-01 · feature/medallas (2.ª vuelta) · aprobado · aviso con duración opcional (8 s con nivel nuevo), cifras leídas sin separador, foco en el título de la hoja (con `untrack`); prueba del fallo al guardar al terminar.
+- 2026-12-22 · fix/csp-dependencias · aprobado · la CSP no llegaba a dist desde 2026-11-12 (replace por texto exacto); ahora es una etiqueta con guarda en el build (comparada con `&#39;`, como la escribe Vite) y probada en Chromium (SW, manifiesto, fuente, `style:`, sin conexión, script en línea bloqueado); cross-spawn 7.1.2 y subidas menores (+2,7 kB gzip, 38 avisos de obsoleto de svelte-check pendientes); auditoría semanal sin bloquear por altas de desarrollo (0.9.1).
