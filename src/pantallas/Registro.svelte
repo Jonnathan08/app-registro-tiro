@@ -33,8 +33,11 @@
 
   // Índice de la flecha recién anotada: solo esa hace el pop (deshacer, guardar o volver de Hoja no animan)
   let nueva = $state<number | null>(null);
+  // Índice del hueco siguiente que pulsa una vez tras anotar (mismo patrón que nueva)
+  let pulso = $state<number | null>(null);
   function anotar(f: Flecha) {
     nueva = sesion.enCurso.length;
+    pulso = nueva + 1;
     estado.marcar(f);
   }
 
@@ -262,8 +265,10 @@
                 >
               {:else}
                 <!-- Los huecos numerados no se leen: se confundirían con puntajes -->
-                <span class="flecha vacia" class:siguiente={i === sesion.enCurso.length} aria-hidden="true"
-                  >{i + 1}</span
+                <span
+                  class={['flecha', 'vacia', { siguiente: i === sesion.enCurso.length, pulso: i === pulso }]}
+                  aria-hidden="true"
+                  onanimationend={() => (pulso = null)}>{i + 1}</span
                 >
               {/if}
             {/each}
@@ -610,8 +615,28 @@
     font-weight: 600;
   }
   /* Dónde va la próxima flecha */
+  /* El hueco siguiente se ve a pleno sol: fondo tonal, no solo el borde (la tira sigue sin caja tonal) */
   .flecha.vacia.siguiente {
     border-color: var(--md-sys-color-primary);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font-weight: 700;
+  }
+  .flecha.vacia.pulso {
+    animation: pulso 400ms ease-out;
+  }
+  @keyframes pulso {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flecha.vacia.pulso {
+      animation-duration: 1ms;
+    }
   }
 
   /* Lo enfocado nunca queda debajo de la barra fija */
