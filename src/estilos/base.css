@@ -12,7 +12,7 @@
   /* Altura de la navegación inferior (sin la zona segura) */
   --alto-nav: 76px;
   /* Barra fija Deshacer / Guardar ronda de Registro, y franja de error de guardado (0 si no se ve) */
-  --alto-acciones: 77px;
+  --alto-acciones: 76px;
   --alto-franja-error: 64px;
   --alto-franja: 0px;
   /* Diana World Archery: colores fijos, no dependen del tema */

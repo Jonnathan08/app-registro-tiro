@@ -616,7 +616,9 @@
 
   /* Lo enfocado nunca queda debajo de la barra fija */
   :global(html:has(.acciones-fijas)) {
-    scroll-padding-bottom: calc(var(--alto-nav) + var(--alto-franja) + 96px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(
+      var(--alto-nav) + var(--alto-franja) + var(--alto-acciones) + 20px + env(safe-area-inset-bottom, 0px)
+    );
   }
   .acciones-fijas {
     position: fixed;
@@ -625,8 +627,7 @@
     bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom, 0px));
     z-index: 9;
     padding: 10px 16px;
-    background: var(--md-sys-color-surface);
-    border-top: 1px solid var(--md-sys-color-surface-container-highest);
+    background: var(--md-sys-color-surface-container-low);
   }
   .dentro {
     max-width: 568px;

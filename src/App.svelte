@@ -13,11 +13,12 @@
   import Historial from './pantallas/Historial.svelte';
   import Registro from './pantallas/Registro.svelte';
 
-  const DESTINOS: { p: Pantalla; texto: string; icono: NombreIcono }[] = [
-    { p: 'sesion', texto: 'Sesión', icono: 'diana' },
-    { p: 'historial', texto: 'Historial', icono: 'historial' },
-    { p: 'estadisticas', texto: 'Estadísticas', icono: 'estadisticas' },
-    { p: 'ajustes', texto: 'Ajustes', icono: 'ajustes' },
+  // iconoActivo: variante rellena del destino activo; en Material Symbols solo la diana cambia de verdad con FILL 1
+  const DESTINOS: { p: Pantalla; texto: string; icono: NombreIcono; iconoActivo: NombreIcono }[] = [
+    { p: 'sesion', texto: 'Sesión', icono: 'diana', iconoActivo: 'diana-relleno' },
+    { p: 'historial', texto: 'Historial', icono: 'historial', iconoActivo: 'historial' },
+    { p: 'estadisticas', texto: 'Estadísticas', icono: 'estadisticas', iconoActivo: 'estadisticas' },
+    { p: 'ajustes', texto: 'Ajustes', icono: 'ajustes', iconoActivo: 'ajustes' },
   ];
 
   function ir(p: Pantalla) {
@@ -83,7 +84,7 @@
       aria-current={estado.pantalla === d.p ? 'page' : undefined}
       onclick={() => ir(d.p)}
     >
-      <span class="recuadro"><Icono nombre={d.icono} /></span>
+      <span class="recuadro"><Icono nombre={estado.pantalla === d.p ? d.iconoActivo : d.icono} /></span>
       <span class="etiqueta">{d.texto}</span>
     </button>
   {/each}
@@ -121,8 +122,7 @@
     grid-template-columns: repeat(4, 1fr);
     height: calc(var(--alto-nav) + env(safe-area-inset-bottom, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--md-sys-color-surface-container-lowest);
-    border-top: 1px solid var(--md-sys-color-surface-container-highest);
+    background: var(--md-sys-color-surface-container);
   }
   .destino {
     display: flex;
@@ -135,13 +135,27 @@
     cursor: pointer;
     color: var(--md-sys-color-on-surface-variant);
   }
+  /* El fondo del destino activo va en ::before para que crezca a lo ancho sin escalar el ícono */
   .recuadro {
+    position: relative;
     width: 56px;
     height: 32px;
     border-radius: var(--shape-s);
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  .recuadro::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--md-sys-color-primary);
+    transform: scaleX(0);
+    transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .recuadro :global(svg) {
+    position: relative;
   }
   /* 13 px y 0,8 de interletra: «Estadísticas» cabe en un cuarto de 360 px */
   .etiqueta {
@@ -157,7 +171,14 @@
     color: var(--md-sys-color-primary);
   }
   .destino[aria-current='page'] .recuadro {
-    background: var(--md-sys-color-primary);
     color: var(--md-sys-color-on-primary);
+  }
+  .destino[aria-current='page'] .recuadro::before {
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .recuadro::before {
+      transition: none;
+    }
   }
 </style>

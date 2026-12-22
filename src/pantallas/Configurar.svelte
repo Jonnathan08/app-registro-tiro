@@ -211,8 +211,9 @@
   .pie {
     position: sticky;
     bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom, 0px));
-    padding: 12px 0 14px;
-    background: var(--md-sys-color-surface);
+    margin: 0 -16px;
+    padding: 12px 16px 14px;
+    background: var(--md-sys-color-surface-container-low);
   }
   .ancho {
     width: 100%;

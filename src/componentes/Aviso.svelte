@@ -96,7 +96,7 @@
   }
   /* Con la barra de Deshacer / Guardar ronda en pantalla, el aviso queda encima de ella */
   :global(body:has(.acciones-fijas)) .snack {
-    bottom: calc(var(--alto-nav) + var(--alto-franja) + 92px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--alto-nav) + var(--alto-franja) + var(--alto-acciones) + 16px + env(safe-area-inset-bottom, 0px));
   }
   .mensaje {
     flex: 1;
