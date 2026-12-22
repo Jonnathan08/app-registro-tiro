@@ -66,7 +66,11 @@ describe('deCSV', () => {
 
 describe('deCSV estricto', () => {
   const base = () => {
-    const s = nuevaSesion({ perfil: 'abierto', distanciaM: 30, dianaCm: 80, rondas: 2, flechasPorRonda: 3 }, fecha);
+    // A mediodía UTC: «4 oct» en cualquier zona horaria
+    const s = nuevaSesion(
+      { perfil: 'abierto', distanciaM: 30, dianaCm: 80, rondas: 2, flechasPorRonda: 3 },
+      new Date('2026-10-04T12:00:00Z'),
+    );
     s.registro.push({ flechas: [f(10, true), f(9), f(8)] }, { flechas: [f(7), f(6)] });
     s.terminada = true;
     return aCSV(s);

@@ -1,7 +1,7 @@
 # Contexto de programación — app de registro de tiro
 
 Memoria del agente `experto-programador`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-12-22 (versión 0.9.1).
+Última revisión: 2026-12-22 (versión 0.10.0).
 
 ## Pila
 
@@ -34,6 +34,14 @@ src/componentes/          piezas reutilizables (Barra, Marcador, Diana, DianaRon
                           visible con U+202F (aria-hidden) + gemela .oculto sin separador. Medalla: arte «propuesta E»
                           en SVG con colores fijos dentro, como la diana, sin tokens (decisión del usuario 2026-12-01);
                           generado desde los SVG del diseñador (aro por nivel 0..5 + pictograma por medalla).
+                          FranjaGuardado: franja fija de error sobre la navegación (sobre `.acciones-fijas` si está),
+                          con región `role="alert"` siempre en el DOM y el botón fuera; con ella visible,
+                          `html:has(.franja-guardado)` pone `--alto-franja` a `--alto-franja-error` (64 px), que suman
+                          el padding de main, el bottom del Aviso, `--resto` y el scroll-padding de Registro.
+                          `--alto-acciones` = 77 px (barra Deshacer / Guardar ronda). Botón Reintentar invertido
+                          (fondo `on-error-container`, texto `error-container`): `.peligro` no se separaba de la franja
+                          (< 3:1); foco en `on-error-container`. `--alto-franja-error` fijo: con letra muy grande la
+                          franja puede crecer y tapar algo (aceptado).
                           MapaCalor: diana en grises (SVG) + canvas del mapa + SVG de líneas, centro e impactos
                           (con menos de MIN_CALOR); recibe dens ya calculada; redibuja solo con datos o ancho
                           franja del tablero = bloques hermanos: Barra (variante pantalla|contexto, children opcional
@@ -99,7 +107,25 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - Comentarios breves que explican el porqué; JSDoc `/** */` en funciones exportadas de `lib/` cuando no son obvias.
 - Un solo `estado.avisar(texto, accion?, duracion?)` por acción: varios mensajes se combinan en un texto (dos seguidos se pisan). Duración por defecto 3 s, 5 s con acción; 8 s al terminar con nivel nuevo de medalla.
 - «Ver» del aviso de medallas: `estado.verMedallas` es un pedido de un solo uso que Estadísticas consume siempre en un `$effect` (única excepción a «sin efectos que escriban estado»).
-- Errores de almacenamiento: `console.error` + `estado.avisar(...)` y devolver `false`; nunca perder lo que está en pantalla. La sesión no pasa al historial si no se pudo guardar.
+- Errores de almacenamiento: el fallo de guardado de la sesión activa no avisa: deja `estado.errorGuardado`
+  (`'sesion' | 'terminar' | null`, hasta el siguiente guardado correcto o al descartar) y la franja; `terminar()`
+  fallido devuelve la ronda a medias a `enCurso` y marca 'terminar', y entonces `reintentarGuardado()` repite Terminar
+  (decisión del usuario); si no, guarda y avisa «Guardado». `fallosGuardado` cuenta los fallos seguidos («Sigue sin
+  guardarse»). Las demás acciones (marcas, borrar, importar) siguen con `console.error` + `avisar` + `false`. Nunca
+  perder lo que está en pantalla; la sesión no pasa al historial si no se pudo guardar.
+- Persistencia del almacenamiento: `estado.persistente: boolean | null` (null = desconocido o no admitido);
+  `asegurarPersistencia` consulta `persisted()` y solo pide `persist()` si no está concedida: en `cargar` con sesiones
+  o marcas, en `empezar` y tras importar con éxito. `almacen.pedirPersistencia`/`persistente` nunca lanzan. Ajustes
+  muestra el estado solo si hay datos. Sin clave `ultima-copia` ni recordatorio de copia: todo queda solo en el
+  teléfono (decisión del usuario, 2026-12-22).
+- Importación (`importar.ts`): `ErrorImportacion` para errores de formato (su mensaje se muestra tal cual, también si
+  no se puede leer el archivo); `leerArchivo` rechaza más de `MAX_MB_CSV` = 10 MB sin leer (decisión del usuario, pese
+  a la recomendación de 25 MB: unos 23 kB por sesión con notas largas); `deCSV` normaliza la fecha a ISO, valida
+  enteros con `LIMITES` (en Libre se ignora la columna `rondas`), `ronda` ≤ `rondas` (Libre ≤ 1000), `flecha` ≤
+  `flechasPorRonda` (Libre ≤ `LIBRE_MAX_FLECHAS`), `es_x` solo con 10, `es_x`/`corregida` solo ''/0/1, y rechaza
+  repetidas y huecos (dichos con `fechaMedia`); valores citados recortados a 20 caracteres (`citar`). Ajustes: error
+  de formato → «No se pudo importar. …» (con varios archivos nombra el que falla y no importa ninguno), 8 s;
+  `DOMException` → fallo al guardar, sin mensaje técnico.
 - Entradas externas siempre validadas: `validarConfig`, `leerAjustes`, `importar.ts` (cada campo inválido toma el defecto o se rechaza la fila).
 - Cambios de formato de datos: subir `VERSION_DATOS` en `modelo.ts`, añadir el paso en `migrar()`, prueba en `modelo.test.ts`, actualizar la tabla del CSV en README.
 - Toda capa modal nueva (menú, diálogo, hoja inferior, pantalla de detalle) registra `capa(cerrar)` en un `$effect`; nunca con `fondo`, que es solo para el destino.
@@ -113,7 +139,7 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
   `PALETAS` en tema.ts y la constante del script, `npm run paletas`, `--paleta-muestra-*` en base.css, y todo en el
   mismo commit (paletas.test.ts solo liga la semilla por el comentario del CSS). Si una paleta no da el contraste, se
   corrige en base.css, nunca en lo generado. paletas.test.ts fija los umbrales en las 24 combinaciones: texto del
-  tablero ≥7:1; rótulo, tenue y oro ≥4,5:1; tablero oscuro (Y ≤ 0,063); on-primary, primary/surface, terciario y aviso.
+  tablero ≥7:1; rótulo, tenue y oro ≥4,5:1; tablero oscuro (Y ≤ 0,063); on-primary, primary/surface, terciario, aviso y franja de error (on-error-container / error-container ≥4,5:1).
 - Navegación: 4 destinos, etiquetas a 13 px con interletra 0,8 y `nowrap`; atrás en Historial, Estadísticas o
   Ajustes (sin capas) vuelve a Sesión y pone el foco en su destino de la navegación; en Sesión sale de la app
   (decisión del usuario, 2026-11-26).
@@ -177,11 +203,12 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
   `cross-spawn` 7.0.6 tuvo un aviso crítico (solo Windows) que bloqueaba el CI; corregido con 7.1.2 en 0.9.1.
   Por decisión del usuario (2026-11-17, confirmada 2026-12-22) el CI solo bloquea por altas sin dev y por críticas en
   todo; las altas de desarrollo quedan como aviso, y la auditoría semanal avisa sin esperar a un PR.
+- En Firefox, `persist()` puede mostrar un permiso; se pide solo si no está concedido.
 
 ## Pendientes y deuda conocida
 
-- Paquete JS en 65,45 kB gzip (0.9.1; +5,3 kB por el arte de las medallas en 0.9.0 y +2,7 kB por la subida de
-  Svelte 5.63 / Vite 8.4 en 0.9.1): lo siguiente es cargar Estadísticas (que incluye Medalla y Medallas) con
+- Paquete JS en 66,75 kB gzip (0.10.0; +5,3 kB por el arte de las medallas en 0.9.0, +2,7 kB por la subida de
+  Svelte 5.63 / Vite 8.4 en 0.9.1 y +1,2 kB por proteger los datos en 0.10.0): lo siguiente es cargar Estadísticas (que incluye Medalla y Medallas) con
   `import()`, en un cambio aparte.
 - svelte-check (Svelte 5.63) da 38 avisos de obsoleto: 28 de `class:` (migrar a `class={{ … }}` / `clsx`) y 10 de
   `{@const}` en runes (pasar a `$derived` o snippets). No son errores; migrar en un cambio aparte que revise también UX.
@@ -189,7 +216,9 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
   valorar unificarlos.
 - La cabecera de `tema.css` cita `docs/material-theme.zip`, que no existe en el repositorio.
 - `background_color`/`theme_color` del manifiesto y la meta inicial quedan en Petróleo con cualquier paleta (aceptado).
-- Fechas importadas sin normalizar a ISO UTC (`importar.ts`): pueden alterar el orden del historial. La agrupación por mes ya usa un mapa y no duplica meses.
+- Las fechas importadas antes de 0.10.0 no se normalizaron (no se migran); solo afectan al orden.
+- `--resto` de Registro subestima lo que hay fuera de la diana (marcador 90 y no 80; leyenda y ayuda unos 64 frente
+  a 40): con la franja, 412×915 desplaza 27 px y 360×640 ya desplazaba 150 px; corregir en el paquete visual.
 
 ## Historial de revisiones
 
@@ -211,3 +240,4 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - 2026-12-01 · feature/medallas · aprobado con cambios · medallas derivadas del historial sin persistir, aviso único con «Ver» y arte SVG fijo; +5,3 kB gzip, a recuperar cargando Estadísticas con `import()` (0.9.0).
 - 2026-12-01 · feature/medallas (2.ª vuelta) · aprobado · aviso con duración opcional (8 s con nivel nuevo), cifras leídas sin separador, foco en el título de la hoja (con `untrack`); prueba del fallo al guardar al terminar.
 - 2026-12-22 · fix/csp-dependencias · aprobado · la CSP no llegaba a dist desde 2026-11-12 (replace por texto exacto); ahora es una etiqueta con guarda en el build (comparada con `&#39;`, como la escribe Vite) y probada en Chromium (SW, manifiesto, fuente, `style:`, sin conexión, script en línea bloqueado); cross-spawn 7.1.2 y subidas menores (+2,7 kB gzip, 38 avisos de obsoleto de svelte-check pendientes); auditoría semanal sin bloquear por altas de desarrollo (0.9.1).
+- 2026-12-22 · feature/proteger-datos · aprobado · franja persistente de error de guardado con Reintentar (repite Terminar si falló eso; la ronda a medias ya no se pierde) y botón invertido vigilado en las 24 variantes, persistencia pedida al abrir con datos, al empezar y tras importar, y mostrada en Ajustes, importación estricta con `ErrorImportacion` (también al leer), valores citados recortados y tope de 10 MB; queda el `--resto` de Registro para el paquete visual (0.10.0).

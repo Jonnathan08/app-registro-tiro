@@ -146,6 +146,13 @@ describe('estado', () => {
     expect(almacen.pedirPersistencia).not.toHaveBeenCalled();
   });
 
+  it('importar con éxito pide proteger el almacenamiento (teléfono nuevo)', async () => {
+    await vi.waitFor(() => expect(estado.persistente).toBe(false));
+    await estado.importar([{ ...nuevaSesion(abierto), terminada: true }]);
+    await vi.waitFor(() => expect(estado.persistente).toBe(true));
+    expect(almacen.pedirPersistencia).toHaveBeenCalledOnce();
+  });
+
   it('si el navegador no admite la protección, queda desconocida', async () => {
     vi.mocked(almacen.persistente).mockResolvedValueOnce(null);
     await estado.cargar();

@@ -30,11 +30,8 @@
         <span class="titulo">{titulo}</span>
         <span class="t-body-s">{detalle}</span>
       </p>
-      <button
-        type="button"
-        class="btn lleno estado"
-        aria-disabled={reintentando ? 'true' : undefined}
-        onclick={reintentar}>Reintentar</button
+      <button type="button" class="btn estado" aria-disabled={reintentando ? 'true' : undefined} onclick={reintentar}
+        >Reintentar</button
       >
     </div>
   </div>
@@ -81,6 +78,10 @@
   }
   .t-body-s {
     color: inherit;
+  }
+  /* Foco visible sobre el rojo: primary no llega a 3:1 en error-container */
+  .franja-guardado :focus-visible {
+    outline-color: var(--md-sys-color-on-error-container);
   }
   /* Invertido: con .peligro (error sobre error-container) el botón no se separaba de la franja (< 3:1) */
   .btn {

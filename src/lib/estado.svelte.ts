@@ -246,6 +246,8 @@ class Estado {
     if (nuevas.length) {
       await almacen.guardarVarias(nuevas);
       this.historial = [...this.historial, ...nuevas].sort((a, b) => b.fecha.localeCompare(a.fecha));
+      // Teléfono nuevo restaurando una copia: protegerla ya, sin esperar a la próxima apertura
+      void this.asegurarPersistencia(true);
     }
     return { nuevas: nuevas.length, repetidas: unicas.length - nuevas.length };
   }
@@ -290,6 +292,7 @@ class Estado {
     const { guardar, ...cuentas } = fusionar(this.marcas, ms);
     if (guardar.length) {
       await almacen.guardarMarcas(guardar);
+      void this.asegurarPersistencia(true);
       const d = new Set(guardar.map((m) => m.distanciaM));
       this.marcas = ordenarMarcas([...this.marcas.filter((m) => !d.has(m.distanciaM)), ...guardar]);
     }
