@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { tick } from 'svelte';
   import Aviso from './componentes/Aviso.svelte';
   import Entrada from './componentes/Entrada.svelte';
   import FranjaGuardado from './componentes/FranjaGuardado.svelte';
   import Icono, { type NombreIcono } from './componentes/Icono.svelte';
   import { capa } from './lib/atras';
   import { estado, type Pantalla } from './lib/estado.svelte';
+  import { transicion } from './lib/transicion';
   import Ajustes from './pantallas/Ajustes.svelte';
   import Configurar from './pantallas/Configurar.svelte';
   import Detalle from './pantallas/Detalle.svelte';
@@ -21,16 +21,23 @@
     { p: 'ajustes', texto: 'Ajustes', icono: 'ajustes', iconoActivo: 'ajustes' },
   ];
 
-  function ir(p: Pantalla) {
-    if (p === 'historial' && estado.pantalla === 'historial') estado.detalle = null;
-    estado.pantalla = p;
-    scrollTo(0, 0);
+  /** Cambia de destino con un fundido de main (o directo; ver transicion). Tocar el destino actual solo sube. */
+  function ir(p: Pantalla): Promise<void> {
+    const cerrarDetalle = p === 'historial' && estado.pantalla === 'historial' && estado.detalle;
+    if (p === estado.pantalla && !cerrarDetalle) {
+      scrollTo(0, 0);
+      return Promise.resolve();
+    }
+    return transicion(() => {
+      if (cerrarDetalle) estado.detalle = null;
+      estado.pantalla = p;
+      scrollTo(0, 0);
+    });
   }
 
   /** Atrás desde otra pestaña: a Sesión, arriba, con el foco en su destino (la pantalla que se cierra se lo lleva). */
   function volverASesion() {
-    ir('sesion');
-    void tick().then(() =>
+    void ir('sesion').then(() =>
       document.querySelector<HTMLElement>('nav .destino[aria-current="page"]')?.focus({ preventScroll: true }),
     );
   }
@@ -82,7 +89,7 @@
       type="button"
       class="destino estado"
       aria-current={estado.pantalla === d.p ? 'page' : undefined}
-      onclick={() => ir(d.p)}
+      onclick={() => void ir(d.p)}
     >
       <span class="recuadro"><Icono nombre={estado.pantalla === d.p ? d.iconoActivo : d.icono} /></span>
       <span class="etiqueta">{d.texto}</span>

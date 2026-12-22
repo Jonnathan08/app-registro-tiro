@@ -489,6 +489,23 @@ h2.sec::before {
 .hoja-inferior::backdrop {
   background: rgb(0 0 0 / 0.32);
 }
+/* Sube al abrir; al cerrar desaparece al instante (retrasar close() chocaría con atrás y Escape) */
+.hoja-inferior[open] {
+  animation: hoja-sube 250ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+.hoja-inferior[open]::backdrop {
+  animation: hoja-fondo 200ms ease-out;
+}
+@keyframes hoja-sube {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes hoja-fondo {
+  from {
+    opacity: 0;
+  }
+}
 .hoja-inferior::before {
   content: '';
   align-self: center;
@@ -637,4 +654,33 @@ h2.sec {
 /* Con la franja «No se pudo guardar» visible, lo que se ancla abajo deja su sitio */
 html:has(.franja-guardado) {
   --alto-franja: var(--alto-franja-error);
+}
+
+/* Fundido entre destinos (lib/transicion): solo se captura main; la navegación, la franja y el aviso siguen vivos
+   (el recuadro de la navegación se anima por su cuenta). La capa de la transición deja pasar los toques. */
+:root {
+  view-transition-name: none;
+}
+main {
+  view-transition-name: pantalla;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(pantalla) {
+  animation-duration: 150ms;
+}
+::view-transition-old(pantalla),
+::view-transition-new(pantalla) {
+  animation-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoja-inferior[open],
+  .hoja-inferior[open]::backdrop,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
 }

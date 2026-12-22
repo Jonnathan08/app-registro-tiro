@@ -163,8 +163,16 @@
     marcando = -1;
     const p = punta;
     punta = null;
-    if (p && !cancelado) alMarcar?.({ ...puntuar(p.x, -p.y, dianaCm), pos: { x: p.x, y: -p.y } });
+    if (p && !cancelado) {
+      alMarcar?.({ ...puntuar(p.x, -p.y, dianaCm), pos: { x: p.x, y: -p.y } });
+      // Después de marcar, para no retrasarlo; sin onda si se pidió reducir el movimiento
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) onda = { x: p.x, y: p.y, n: ++ondas };
+    }
   }
+
+  // Onda que se abre en el punto marcado y se quita al acabar su animación; n reinicia la animación en cada marca
+  let onda = $state<{ x: number; y: number; n: number } | null>(null);
+  let ondas = 0;
 </script>
 
 {#snippet cara()}
@@ -252,6 +260,15 @@
     </defs>
     <use href="#{uid}-cara" />
     {@render impactos()}
+    {#if onda}
+      {#key onda.n}
+        <!-- Trazo oscuro debajo y blanco encima, como el centro del grupo: se ve sobre cualquier anillo -->
+        <g class="onda" onanimationend={() => (onda = null)}>
+          <circle cx={onda.x} cy={onda.y} r={g.anillo * 2} fill="none" stroke={TINTA} stroke-width={tamMarca * 0.5} />
+          <circle cx={onda.x} cy={onda.y} r={g.anillo * 2} fill="none" stroke="#fff" stroke-width={tamMarca * 0.25} />
+        </g>
+      {/key}
+    {/if}
     {#if centro}
       {@const c = tamMarca * 0.9}
       {@const d = `M${centro.x - c} ${-centro.y - c}L${centro.x + c} ${-centro.y + c}M${centro.x + c} ${-centro.y - c}L${centro.x - c} ${-centro.y + c}`}
@@ -303,6 +320,22 @@
 </div>
 
 <style>
+  .onda {
+    pointer-events: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: onda 350ms ease-out forwards;
+  }
+  @keyframes onda {
+    from {
+      transform: scale(0.1);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
   .marco {
     position: relative;
     overflow: hidden;
