@@ -49,9 +49,9 @@
     if (sesion.enCurso.length > antes && llena) void (libre ? focoAGuardar() : rondaCompleta());
   }
 
-  // ---- Ronda completa (solo rondas fijas, decisión del usuario): vibración doble, pulso de «Guardar ronda» y anuncio cortés. Sin Aviso:
-  // pisaría el «Deshacer» de guardar la ronda y taparía el pie de la diana. Solo al llenarla anotando, nunca al
-  // reabrirla ni al volver de Hoja.
+  // ---- Ronda completa (solo rondas fijas, decisión del usuario): vibración doble, pulso de «Guardar ronda» y
+  // anuncio cortés. Sin Aviso: pisaría el «Deshacer» de guardar la ronda y taparía el pie de la diana. Solo al
+  // llenarla anotando, nunca al reabrirla ni al volver de Hoja.
   let anuncio = $state('');
   let pulsoGuardar = $state(false);
   let botonGuardar = $state<HTMLButtonElement>();
