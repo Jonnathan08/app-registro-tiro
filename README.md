@@ -37,12 +37,12 @@ App web instalable para registrar sesiones de tiro con arco recurvo. Funciona si
 
 ## Seguridad
 
-- Sin analítica, sin servidores, sin fuentes ni scripts externos: la CSP solo permite recursos del propio origen. La fuente Barlow Condensed (OFL) va incluida en la app desde `@fontsource/barlow-condensed` (solo latin, pesos 600 y 700) y el service worker la guarda para usarla sin conexión.
+- Sin analítica, sin servidores, sin fuentes ni scripts externos: la CSP solo permite recursos del propio origen, y la compilación falla si no queda en `index.html`. La fuente Barlow Condensed (OFL) va incluida en la app desde `@fontsource/barlow-condensed` (solo latin, pesos 600 y 700) y el service worker la guarda para usarla sin conexión.
 - Los datos viven en IndexedDB del teléfono; solo salen si los compartes tú.
 - Dependencias con versión fija y `ignore-scripts` en `.npmrc` (ningún paquete ejecuta código al instalarse).
 - Acciones de GitHub fijadas por hash de commit.
-- CI (GitHub Actions): cada pull request a `main` corre `npm audit` (bloquea si hay vulnerabilidades altas en lo que llega al teléfono o críticas en cualquier dependencia; las altas de herramientas de desarrollo quedan como aviso), formato y lint, pruebas, chequeo de tipos y compilación; al integrar en `main` se publica en GitHub Pages.
-- `npm audit --omit=dev` (lo que llega al teléfono) da 0 vulnerabilidades. Las altas vienen de herramientas de compilación por `picomatch` (GHSA-fc5q-39xc-vjpf), todavía sin versión corregida; hay que actualizarlo en cuanto salga.
+- CI (GitHub Actions): cada pull request a `main` corre `npm audit` (bloquea si hay vulnerabilidades altas en lo que llega al teléfono o críticas en cualquier dependencia; las altas de herramientas de desarrollo quedan como aviso), formato y lint, pruebas, chequeo de tipos y compilación; al integrar en `main` se publica en GitHub Pages. Cada lunes, otro workflow repite la auditoría sin compilar ni publicar.
+- `npm audit --omit=dev` (lo que llega al teléfono) da 0 vulnerabilidades. La auditoría completa da 4 moderadas de herramientas de desarrollo (`glob` y `minimatch`, vía `workbox-build`) y ninguna alta ni crítica.
 
 ## Desarrollo
 

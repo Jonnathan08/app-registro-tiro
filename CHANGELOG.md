@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.9.1 — 2026-12-22
+
+- Seguridad: la política de seguridad del contenido (CSP) vuelve a aplicarse en la app publicada. Desde el 12 de noviembre no se incluía por un cambio de formato en `index.html`; ahora la compilación falla si falta.
+- Dependencias actualizadas, entre ellas la corrección crítica de `cross-spawn` (herramienta de desarrollo), que bloqueaba la publicación.
+- Auditoría semanal automática de dependencias.
+
 ## 0.9.0 — 2026-12-01
 
 - **Medallas** en Estadísticas: cinco logros de todo tu historial (Carcaj sin fondo, Fiel a la línea, Ojo de halcón, Sin descanso y Las grandes ligas), cada uno con cinco niveles de material, de Plástico a Oro. Cada medalla muestra cuánto falta para el siguiente nivel y, al tocarla, sus cinco umbrales. Al terminar una sesión que sube un nivel, el aviso lo dice, con «Ver» para ir a las medallas.

@@ -5,7 +5,7 @@ import paquete from './package.json' with { type: 'json' };
 
 // Política de seguridad del contenido: la app solo carga recursos de su propio origen
 // y no puede conectarse a ningún servidor externo. Se aplica solo al compilar,
-// porque el servidor de desarrollo necesita scripts en línea.
+// porque el servidor de desarrollo necesita scripts en línea; el build falla si no queda en index.html.
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -19,15 +19,32 @@ const CSP = [
   "form-action 'none'",
 ].join('; ');
 
+/**
+ * Inyecta la CSP como etiqueta (no por texto: un cambio de formato en index.html la dejó fuera sin aviso hasta
+ * 0.9.0) y hace fallar el build si no queda en index.html antes del primer script o link.
+ */
 function csp(): Plugin {
+  // Así la escribe Vite en index.html: con las comillas simples como &#39;
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${CSP.replaceAll("'", '&#39;')}"`;
   return {
     name: 'csp',
     apply: 'build',
-    transformIndexHtml: (html) =>
-      html.replace(
-        '<meta charset="utf-8">',
-        `<meta charset="utf-8">\n    <meta http-equiv="Content-Security-Policy" content="${CSP}">`,
-      ),
+    enforce: 'post',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+    ],
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        const html = bundle['index.html'];
+        if (!html || html.type !== 'asset') return this.error('CSP: no se generó index.html');
+        const texto = String(html.source);
+        const i = texto.indexOf(meta);
+        if (i < 0) return this.error('CSP: falta la etiqueta en index.html');
+        const primero = Math.min(...['<script', '<link'].map((t) => texto.indexOf(t)).filter((j) => j >= 0));
+        if (i > primero) return this.error('CSP: la etiqueta va después de un script o link');
+      },
+    },
   };
 }
 

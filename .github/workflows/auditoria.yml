@@ -1,0 +1,30 @@
+# Cada lunes: auditoría de dependencias sin compilar ni publicar. Si falla, GitHub avisa por correo.
+# GitHub pausa los workflows programados tras 60 días sin actividad en el repositorio; se reactiva en Actions.
+name: Auditoría semanal
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - name: Auditoría de lo que llega al teléfono
+        run: npm audit --omit=dev --audit-level=high
+      - name: Auditoría completa (críticas)
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=critical
+      - name: Auditoría completa (altas, solo aviso)
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=high || echo "::warning title=npm audit::Vulnerabilidades altas en dependencias de desarrollo; ver el registro de este paso"
