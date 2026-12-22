@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { aCSV, marcasACSV } from './exportar';
-import { deArchivo, deCSV, deCSVMira, leerCSV, tipoCSV } from './importar';
+import { describe, expect, it, vi } from 'vitest';
+import { aCSV, COLUMNAS, marcasACSV } from './exportar';
+import { deArchivo, deCSV, deCSVMira, ErrorImportacion, leerArchivo, leerCSV, MAX_MB_CSV, tipoCSV } from './importar';
 import { CONFIG_DEFECTO, nuevaSesion, type Flecha } from './modelo';
 
 const f = (puntaje: number, x = false, pos: Flecha['pos'] = null): Flecha => ({ puntaje, x, pos });
@@ -61,6 +61,76 @@ describe('deCSV', () => {
     s.registro.push({ flechas: [f(9)] });
     const malo = aCSV(s).replace(',9,0,,,0,', ',11,0,,,0,');
     expect(() => deCSV(malo)).toThrow(/Línea 2: valor no válido en puntaje/);
+  });
+});
+
+describe('deCSV estricto', () => {
+  const base = () => {
+    const s = nuevaSesion({ perfil: 'abierto', distanciaM: 30, dianaCm: 80, rondas: 2, flechasPorRonda: 3 }, fecha);
+    s.registro.push({ flechas: [f(10, true), f(9), f(8)] }, { flechas: [f(7), f(6)] });
+    s.terminada = true;
+    return aCSV(s);
+  };
+  const escribir = (filas: string[][]) =>
+    filas.map((f) => f.map((c) => (/[",\n]/.test(c) ? `"${c.replaceAll('"', '""')}"` : c)).join(',')).join('\n');
+  /** Cambia una celda (la línea 2 es la primera flecha). */
+  const editar = (csv: string, linea: number, col: (typeof COLUMNAS)[number], valor: string) => {
+    const filas = leerCSV(csv);
+    filas[linea - 1][filas[0].indexOf(col)] = valor;
+    return escribir(filas);
+  };
+  /** Quita las líneas dadas. */
+  const quitar = (csv: string, ...lineas: number[]) => escribir(leerCSV(csv).filter((_, k) => !lineas.includes(k + 1)));
+  const falla = (csv: string, re: RegExp) => {
+    expect(() => deCSV(csv)).toThrow(ErrorImportacion);
+    expect(() => deCSV(csv)).toThrow(re);
+  };
+
+  it('acepta la copia de la app, también Libre con más de 36 rondas', () => {
+    expect(deCSV(base())[0].registro).toHaveLength(2);
+    const l = nuevaSesion({ perfil: 'libre', distanciaM: 18, dianaCm: 40, rondas: 0, flechasPorRonda: 0 }, fecha);
+    for (let i = 0; i < 40; i++) l.registro.push({ flechas: [f(9)] });
+    l.terminada = true;
+    expect(deCSV(aCSV(l))[0].registro).toHaveLength(40);
+  });
+
+  it('normaliza la fecha a ISO', () => {
+    expect(deCSV(editar(base(), 2, 'fecha', '2026-10-04T11:30:00+02:00'))[0].fecha).toBe('2026-10-04T09:30:00.000Z');
+  });
+
+  it('rechaza valores fuera de los límites de la app, con su línea', () => {
+    falla(editar(base(), 2, 'distancia_m', '151'), /Línea 2: valor no válido en distancia_m/);
+    falla(editar(base(), 2, 'distancia_m', '30.5'), /Línea 2: valor no válido en distancia_m/);
+    falla(editar(base(), 2, 'rondas', '37'), /Línea 2: valor no válido en rondas/);
+    falla(editar(base(), 2, 'flechas_por_ronda', '13'), /Línea 2: valor no válido en flechas_por_ronda/);
+    falla(editar(base(), 3, 'puntaje', '9.5'), /Línea 3: valor no válido en puntaje/);
+  });
+
+  it('una X solo vale 10, y es_x y corregida solo admiten 0 o 1', () => {
+    falla(editar(base(), 2, 'puntaje', '9'), /Línea 2: una X tiene que valer 10/);
+    falla(editar(base(), 3, 'es_x', '2'), /Línea 3: valor no válido en es_x/);
+    falla(editar(base(), 3, 'corregida', 'sí'), /Línea 3: valor no válido en corregida/);
+  });
+
+  it('rechaza rondas o flechas fuera del formato de la sesión', () => {
+    falla(editar(base(), 5, 'ronda', '3'), /Línea 5: la sesión pasa de 2 rondas/);
+    falla(editar(base(), 5, 'flecha', '4'), /Línea 5: la ronda 2 pasa de 3 flechas/);
+  });
+
+  it('rechaza flechas repetidas y huecos en la numeración', () => {
+    falla(editar(base(), 3, 'flecha', '1'), /Línea 3: la flecha 1 de la ronda 1 está repetida/);
+    falla(quitar(base(), 3), /Sesión del 2026-10-04: falta la flecha 2 de la ronda 1/);
+    const sinRonda1 = quitar(base(), 2, 3, 4);
+    falla(sinRonda1, /falta la ronda 1/);
+  });
+});
+
+describe('leerArchivo', () => {
+  it(`rechaza más de ${MAX_MB_CSV} MB sin leerlo`, async () => {
+    const text = vi.fn(async () => '');
+    await expect(leerArchivo({ size: MAX_MB_CSV * 1024 * 1024 + 1, text })).rejects.toThrow(/supera el máximo/);
+    expect(text).not.toHaveBeenCalled();
+    await expect(leerArchivo({ size: 3, text: async () => 'a,b' })).resolves.toBe('a,b');
   });
 });
 

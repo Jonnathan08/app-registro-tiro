@@ -72,7 +72,7 @@
     left: 16px;
     right: 16px;
     z-index: 20;
-    bottom: calc(var(--alto-nav) + 16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--alto-nav) + var(--alto-franja) + 16px + env(safe-area-inset-bottom, 0px));
     max-width: 560px;
     margin: 0 auto;
     display: flex;
@@ -96,7 +96,7 @@
   }
   /* Con la barra de Deshacer / Guardar ronda en pantalla, el aviso queda encima de ella */
   :global(body:has(.acciones-fijas)) .snack {
-    bottom: calc(var(--alto-nav) + 92px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--alto-nav) + var(--alto-franja) + 92px + env(safe-area-inset-bottom, 0px));
   }
   .mensaje {
     flex: 1;
