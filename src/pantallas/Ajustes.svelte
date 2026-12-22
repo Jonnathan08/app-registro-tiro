@@ -128,7 +128,7 @@
 </Marcador>
 
 <div class="cuerpo">
-  <section class="grupo">
+  <section class="grupo seccion">
     <h2 class="sec" id="titulo-marcas">Marcas de mira</h2>
     <button
       type="button"
@@ -152,12 +152,12 @@
     </button>
   </section>
 
-  <section class="grupo">
+  <section class="grupo seccion">
     <h2 class="sec">Apariencia</h2>
-    <span class="rotulo" aria-hidden="true">Color</span>
+    <span class="t-rotulo rotulo" aria-hidden="true">Color</span>
     <Segmentado etiqueta="Color" bind:valor={ajustes.paleta} alCambiar={cambiar} columnas={2} opciones={paletas} />
     <p class="t-body-s">Los colores de la diana no cambian.</p>
-    <span class="rotulo" aria-hidden="true">Modo</span>
+    <span class="t-rotulo rotulo" aria-hidden="true">Modo</span>
     <Segmentado
       etiqueta="Modo"
       bind:valor={ajustes.modo}
@@ -168,7 +168,7 @@
         { valor: 'oscuro' as Modo, texto: 'Oscuro' },
       ]}
     />
-    <span class="rotulo" aria-hidden="true">Contraste</span>
+    <span class="t-rotulo rotulo" aria-hidden="true">Contraste</span>
     <Segmentado
       etiqueta="Contraste"
       bind:valor={ajustes.contraste}
@@ -182,7 +182,7 @@
     <p class="t-body-s">Al aire libre, con sol, el contraste alto se lee mejor.</p>
   </section>
 
-  <section class="grupo">
+  <section class="grupo seccion">
     <h2 class="sec">Datos</h2>
     <!-- Sin datos no se pide la protección: no hay nada que proteger ni que decir -->
     {#if hayDatos && estado.persistente === true}
@@ -254,16 +254,13 @@
   .cuerpo {
     display: flex;
     flex-direction: column;
-    gap: 22px;
-    padding: 18px 16px 24px;
+    gap: 12px;
+    padding: 16px 16px 24px;
   }
   .grupo h2 {
     margin: 0;
   }
   .rotulo {
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 500;
     color: var(--md-sys-color-on-surface-variant);
   }
   .ancho {

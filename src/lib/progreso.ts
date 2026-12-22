@@ -39,7 +39,8 @@ export function diferencia(valores: number[]): number | null {
 
 /**
  * Puntos de la línea de tendencia de los últimos MAX_TENDENCIA valores en una caja ancho×alto con un margen
- * alrededor. Sin variación, la línea queda plana a media altura. null con menos de dos valores.
+ * alrededor. Sin variación, la línea queda plana a media altura. null con menos de dos valores o sin ancho útil
+ * (antes de maquetar, el ancho medido es 0).
  */
 export function puntosTendencia(
   valores: number[],
@@ -48,7 +49,7 @@ export function puntosTendencia(
   margen: number,
 ): { x: number; y: number }[] | null {
   const v = valores.slice(-MAX_TENDENCIA);
-  if (v.length < 2) return null;
+  if (v.length < 2 || ancho <= 2 * margen) return null;
   const min = Math.min(...v),
     max = Math.max(...v);
   const w = ancho - 2 * margen,

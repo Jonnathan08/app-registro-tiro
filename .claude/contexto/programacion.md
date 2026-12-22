@@ -1,7 +1,7 @@
 # Contexto de programación — app de registro de tiro
 
 Memoria del agente `experto-programador`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-12-22 (versión 0.10.0).
+Última revisión: 2026-12-22 (versión 0.11.0).
 
 ## Pila
 
@@ -22,6 +22,8 @@ src/pantallas/            una por destino: Configurar, Registro, Historial, Deta
                           variable de módulo mientras la app está abierta, sin localStorage; claveEfectiva
                           derivada vuelve a Todas si la distancia elegida desaparece, sin efectos que escriban estado)
 src/componentes/          piezas reutilizables (Barra, Marcador, Diana, DianaRonda, Teclado, Hoja, Grafico, Dialogo…)
+                          Vacio: estado vacío con diana SVG de 96 px (tokens), `titulo?`, `texto` y `children?` (acción);
+                          en Estadísticas, la Hoja de Registro y la libreta sin marcas (el Historial vacío no, decisión del usuario).
                           Perilla: slider SVG que gira con el atributo transform (no style: CSP), touch-action none,
                           arrastre en variables no reactivas, zona muerta central y reinicio en los límites.
                           LibretaMira: hoja inferior que siempre abre en la lista (Registro con `destacada`; Ajustes, sin
@@ -38,7 +40,9 @@ src/componentes/          piezas reutilizables (Barra, Marcador, Diana, DianaRon
                           con región `role="alert"` siempre en el DOM y el botón fuera; con ella visible,
                           `html:has(.franja-guardado)` pone `--alto-franja` a `--alto-franja-error` (64 px), que suman
                           el padding de main, el bottom del Aviso, `--resto` y el scroll-padding de Registro.
-                          `--alto-acciones` = 77 px (barra Deshacer / Guardar ronda). Botón Reintentar invertido
+                          `--alto-acciones` = 76 px (barra Deshacer / Guardar ronda, sin borde; el Aviso y el
+                          scroll-padding se calculan con él). Su `p.oculto` lleva `top: 0; margin: 0` locales: va tras
+                          main sin ancestro posicionado y alargaba la página 17 px. Botón Reintentar invertido
                           (fondo `on-error-container`, texto `error-container`): `.peligro` no se separaba de la franja
                           (< 3:1); foco en `on-error-container`. `--alto-franja-error` fijo: con letra muy grande la
                           franja puede crecer y tapar algo (aceptado).
@@ -133,13 +137,15 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - Claves de localStorage (entradas externas, siempre validadas y con try/catch): `registro-tiro:ultima-config`, `registro-tiro:ajustes` (`paleta` opcional: si falta o no se reconoce, Petróleo), `registro-tiro:marcas-diana`.
 - Perfil Libre se guarda con `rondas = 0` y `flechasPorRonda = 0`; usar `esLibre()` en vez de comparar a mano.
 - Capa de estado: `.estado::after` es solo la capa de hover/pulsación (hover solo en `@media (hover: hover)`); indicadores u otros adornos van en `::before` o en un elemento propio, nunca reutilizando `::after`.
-- Animaciones de entrada ligadas a una acción del usuario: clase CSS con `@keyframes` y un índice `$state` que se fija en la acción y se limpia en `animationend` (ver `nueva` en Registro); con `prefers-reduced-motion`, duración de 1 ms para que `animationend` llegue. Las transiciones `in:` de Svelte no admiten curvas CSS.
+- Animaciones de entrada ligadas a una acción del usuario: clase CSS con `@keyframes` y un índice `$state` que se fija en la acción y se limpia en `animationend` (ver `nueva` y `pulso` —hueco siguiente: `anotar()` llama a `marcar` primero, su `push` es síncrono, y luego `pulso = llena ? null : sesion.enCurso.length`— en Registro); con `prefers-reduced-motion`, duración de 1 ms para que `animationend` llegue, o no crear el elemento si no hay estado que limpiar (onda de Diana: `{#key n}` tras `alMarcar`). Las transiciones `in:` de Svelte no admiten curvas CSS. Nada de movimiento con `prefers-reduced-motion`.
+- Fundido entre destinos: `lib/transicion.ts` (`transicion(actualizar)`: `startViewTransition` con `flushSync`, devuelve `updateCallbackDone`, así el DOM nuevo está listo al resolverse; directo sin la API, con la página oculta o con reducir movimiento; `ready.catch` silencia las saltadas; la prueba simula `flushSync` con `vi.mock('svelte')` porque en Node svelte es la versión de servidor). `ir()` devuelve su promesa, compara con `pedido ?? estado.pantalla` (toques seguidos durante el fundido) y el foco tras atrás espera a la promesa, no a `tick()`. Solo `main` lleva `view-transition-name` (`pantalla`), `:root` va con `none` y `::view-transition` con `pointer-events: none`. Los cambios de pantalla que hace `estado` (terminar → Detalle, «Ver» medallas) van sin fundido.
+- base.css: `.seccion` (superficie tonal `surface-container-low` de Ajustes, Configurar y Estadísticas; controles en `-lowest`); `h2.sec` 16/20 `on-surface` flex con la marca primary en `::before`; `.t-seccion`, el estilo anterior; `.hoja-inferior[open]` sube y su `::backdrop` se funde, sin animación de cierre. Navegación: fondo del activo en `.recuadro::before` con `scaleX`; `DESTINOS.iconoActivo` (solo `diana-relleno`). Configurar: `.cuerpo` con `min-height` (100dvh − 146 − nav − franja) y margen −20 para que el `.pie` (margin-top auto) baje al fondo.
 - Tema oscuro en CSS de componente: `:global(html[class^='dark'])` (`aplicarTema` asigna `className` completo).
 - Paleta siempre en el atributo `data-paleta`, nunca en la clase de `<html>`. Al cambiar una semilla o añadir una paleta:
   `PALETAS` en tema.ts y la constante del script, `npm run paletas`, `--paleta-muestra-*` en base.css, y todo en el
   mismo commit (paletas.test.ts solo liga la semilla por el comentario del CSS). Si una paleta no da el contraste, se
   corrige en base.css, nunca en lo generado. paletas.test.ts fija los umbrales en las 24 combinaciones: texto del
-  tablero ≥7:1; rótulo, tenue y oro ≥4,5:1; tablero oscuro (Y ≤ 0,063); on-primary, primary/surface, terciario, aviso y franja de error (on-error-container / error-container ≥4,5:1).
+  tablero ≥7:1; rótulo, tenue y oro ≥4,5:1; tablero oscuro (Y ≤ 0,063); on-primary, primary/surface, terciario, aviso y franja de error (on-error-container / error-container ≥4,5:1); on-surface, on-surface-variant, primary y error sobre surface-container-low, on-primary-container / primary-container, on-surface-variant / surface-container-high y on-surface-variant y primary sobre surface-container (≥4,5:1).
 - Navegación: 4 destinos, etiquetas a 13 px con interletra 0,8 y `nowrap`; atrás en Historial, Estadísticas o
   Ajustes (sin capas) vuelve a Sesión y pone el foco en su destino de la navegación; en Sesión sale de la app
   (decisión del usuario, 2026-11-26).
@@ -171,8 +177,15 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
   `.t-title-l`, `.t-label` ni `.btn.tonal`. `Cifra.rotuloLeido` lee completas las abreviaturas de los rótulos. `Cifra.nota` es la línea pequeña bajo la cifra
   (Roboto 500, 13/16, `--tablero-rotulo`); con nota en la primera cifra (`dl.con-nota`), las secundarias se alinean con
   la cifra y no con la nota (si otra cifra llevara nota, generalizar con `cifras.some`). `.btn svg` lleva `flex: none`.
-- Registro: `.pagina` define `--resto` (lo que ocupa Anotar fuera de la diana o el teclado) y `--alto-tecla` (56–76 px
-  según el alto). Si cambia la altura de la barra, el marcador, las pestañas o la tira, actualizar `--resto`.
+- Registro: `.pagina` define `--resto` = 353 px (barra 52 + marcador 90 + pestañas 48 + 12 + tira 50 + 16 + 65 + 20)
+  más navegación, franja y zonas seguras, y `--alto-tecla` (56–76 px según el alto). El pie de la diana (leyenda y
+  ayuda, a todo el ancho) se mide con `bind:clientHeight` y llega a `.diana-caja` como `style:--pie`
+  (`var(--pie, 24px)` hasta la primera medida); `--diana-min` 260, o 220 con `max-height: 700px`. Si cambia la altura
+  de la barra, el marcador, las pestañas o la tira, actualizar los 353.
+  Configurar usa los mismos números: `.cuerpo` con `min-height: calc(100dvh - 146px - nav - franja - zonas seguras)`
+  (barra 56 + marcador 90) y `margin-bottom: -20px` para que el pie sticky quede al fondo; revisar los 146 junto con
+  `--resto` si cambian la barra o el marcador (o compartirlos en un `--alto-marcador`, pendiente).
+- `progreso.ts`: `puntosTendencia` devuelve null si `ancho <= 2·margen` (lo que mide `bind:clientWidth` antes de maquetar).
 - `colorBarraSistema()` (tema.ts) pone `theme-color` del color del tablero, o de la superficie mientras `body.entrando`.
 - Todo contenedor con `overflow-x: auto` que tenga descendientes absolutos (`.oculto`, `::before`) lleva `position: relative`;
   si no, ensancha la página y Chrome Android descoloca los fijos y los diálogos (`.hoja`, `.grafico`).
@@ -207,18 +220,16 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 
 ## Pendientes y deuda conocida
 
-- Paquete JS en 66,75 kB gzip (0.10.0; +5,3 kB por el arte de las medallas en 0.9.0, +2,7 kB por la subida de
+- Paquete JS en 67,50 kB gzip (0.11.0, +0,75 kB por el paquete visual; +5,3 kB por el arte de las medallas en 0.9.0, +2,7 kB por la subida de
   Svelte 5.63 / Vite 8.4 en 0.9.1 y +1,2 kB por proteger los datos en 0.10.0): lo siguiente es cargar Estadísticas (que incluye Medalla y Medallas) con
   `import()`, en un cambio aparte.
-- svelte-check (Svelte 5.63) da 38 avisos de obsoleto: 28 de `class:` (migrar a `class={{ … }}` / `clsx`) y 10 de
+- svelte-check (Svelte 5.63) da 37 avisos de obsoleto: 27 de `class:` (migrar a `class={{ … }}` / `clsx`) y 10 de
   `{@const}` en runes (pasar a `$derived` o snippets). No son errores; migrar en un cambio aparte que revise también UX.
 - El gráfico de semanas de Estadísticas es propio (no usa Grafico): si aparece otro gráfico de barras desde cero,
   valorar unificarlos.
 - La cabecera de `tema.css` cita `docs/material-theme.zip`, que no existe en el repositorio.
 - `background_color`/`theme_color` del manifiesto y la meta inicial quedan en Petróleo con cualquier paleta (aceptado).
 - Las fechas importadas antes de 0.10.0 no se normalizaron (no se migran); solo afectan al orden.
-- `--resto` de Registro subestima lo que hay fuera de la diana (marcador 90 y no 80; leyenda y ayuda unos 64 frente
-  a 40): con la franja, 412×915 desplaza 27 px y 360×640 ya desplazaba 150 px; corregir en el paquete visual.
 
 ## Historial de revisiones
 
@@ -241,3 +252,5 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - 2026-12-01 · feature/medallas (2.ª vuelta) · aprobado · aviso con duración opcional (8 s con nivel nuevo), cifras leídas sin separador, foco en el título de la hoja (con `untrack`); prueba del fallo al guardar al terminar.
 - 2026-12-22 · fix/csp-dependencias · aprobado · la CSP no llegaba a dist desde 2026-11-12 (replace por texto exacto); ahora es una etiqueta con guarda en el build (comparada con `&#39;`, como la escribe Vite) y probada en Chromium (SW, manifiesto, fuente, `style:`, sin conexión, script en línea bloqueado); cross-spawn 7.1.2 y subidas menores (+2,7 kB gzip, 38 avisos de obsoleto de svelte-check pendientes); auditoría semanal sin bloquear por altas de desarrollo (0.9.1).
 - 2026-12-22 · feature/proteger-datos · aprobado · franja persistente de error de guardado con Reintentar (repite Terminar si falló eso; la ronda a medias ya no se pierde) y botón invertido vigilado en las 24 variantes, persistencia pedida al abrir con datos, al empezar y tras importar, y mostrada en Ajustes, importación estricta con `ErrorImportacion` (también al leer), valores citados recortados y tope de 10 MB; queda el `--resto` de Registro para el paquete visual (0.10.0).
+- 2026-12-22 · feature/paquete-look · aprobado con cambios · superficies tonales, `h2.sec` con marca, navegación tonal con recuadro que crece, pulso del hueco siguiente, `Vacio`, fundido entre destinos con View Transitions (solo `main`, toques pasan, `pedido` para toques seguidos), hoja que sube y onda al marcar, todo sin movimiento con reducir movimiento; `--resto` corregido (353 + pie medido), región oculta de la franja que alargaba la página y ancho negativo de la tendencia del Historial con `ancho` = 0 (0.11.0).
+- 2026-12-22 · feature/paquete-look (2.ª vuelta) · aprobado · destino pedido durante el fundido, pulso sin hueco con la ronda llena, pie de Configurar al fondo con altura mínima y tendencia sin anchos negativos (0.11.0).

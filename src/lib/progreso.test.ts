@@ -42,6 +42,11 @@ describe('puntosTendencia', () => {
   it('es null con menos de dos valores', () => {
     expect(puntosTendencia([8], 100, 50, 5)).toBeNull();
   });
+
+  it('null sin ancho útil (antes de maquetar): nada de anchos negativos', () => {
+    expect(puntosTendencia([8, 9, 7], 0, 50, 5)).toBeNull();
+    expect(puntosTendencia([8, 9, 7], 10, 50, 5)).toBeNull();
+  });
   it('va de margen a margen; el mayor arriba y el menor abajo', () => {
     const p = puntosTendencia([8, 9, 8.5], 100, 50, 5)!;
     expect(p.map((q) => q.x)).toEqual([5, 50, 95]);

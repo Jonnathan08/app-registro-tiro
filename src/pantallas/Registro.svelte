@@ -6,6 +6,7 @@
   import LibretaMira from '../componentes/LibretaMira.svelte';
   import Hoja from '../componentes/Hoja.svelte';
   import Icono from '../componentes/Icono.svelte';
+  import Vacio from '../componentes/Vacio.svelte';
   import Marcador, { type Cifra } from '../componentes/Marcador.svelte';
   import Notas from '../componentes/Notas.svelte';
   import Resumen from '../componentes/Resumen.svelte';
@@ -33,9 +34,15 @@
 
   // Índice de la flecha recién anotada: solo esa hace el pop (deshacer, guardar o volver de Hoja no animan)
   let nueva = $state<number | null>(null);
+  // Índice del hueco siguiente que pulsa una vez tras anotar (mismo patrón que nueva)
+  let pulso = $state<number | null>(null);
+  // Alto de la leyenda y la ayuda bajo la diana (bind:clientHeight ya usa ResizeObserver)
+  let altoPie = $state(0);
   function anotar(f: Flecha) {
     nueva = sesion.enCurso.length;
-    estado.marcar(f);
+    estado.marcar(f); // añade la flecha al instante; el guardado sigue aparte
+    // Con la ronda llena no hay hueco siguiente que pulse
+    pulso = llena ? null : sesion.enCurso.length;
   }
 
   let entrada = $state<'diana' | 'manual'>('diana');
@@ -262,8 +269,10 @@
                 >
               {:else}
                 <!-- Los huecos numerados no se leen: se confundirían con puntajes -->
-                <span class="flecha vacia" class:siguiente={i === sesion.enCurso.length} aria-hidden="true"
-                  >{i + 1}</span
+                <span
+                  class={['flecha', 'vacia', { siguiente: i === sesion.enCurso.length, pulso: i === pulso }]}
+                  aria-hidden="true"
+                  onanimationend={() => (pulso = null)}>{i + 1}</span
                 >
               {/if}
             {/each}
@@ -271,29 +280,36 @@
         </section>
 
         {#if entrada === 'diana'}
-          <div class="diana-wrap">
-            <Diana
-              dianaCm={sesion.dianaCm}
-              {anteriores}
-              actuales={sesion.enCurso}
-              interactiva={!llena}
-              ampliable
-              alMarcar={(f) => {
-                contarMarca();
-                anotar(f);
-              }}
-            />
-            <p class="ayuda leyenda">
-              <span><i class="tenue"></i>Rondas anteriores</span>
-              <span
-                ><svg class="cruz" viewBox="-6 -6 12 12" aria-hidden="true"
-                  ><path d="M-4 -4L4 4M4 -4L-4 4" class="fondo" /><path d="M-4 -4L4 4M4 -4L-4 4" /></svg
-                >Centro del grupo</span
-              >
-            </p>
-            <p id="ayuda-diana" class="ayuda" hidden={!verAyuda}>
-              Mantén presionado, ajusta con la lupa y suelta. Pellizca para acercar.
-            </p>
+          <div class="diana-wrap" style:--pie={altoPie ? `${altoPie}px` : undefined}>
+            <div class="diana-caja">
+              <Diana
+                dianaCm={sesion.dianaCm}
+                {anteriores}
+                actuales={sesion.enCurso}
+                interactiva={!llena}
+                ampliable
+                alMarcar={(f) => {
+                  contarMarca();
+                  anotar(f);
+                }}
+              />
+            </div>
+            <!-- Su alto se mide (letra grande, ayuda abierta o cerrada) y se descuenta del tamaño de la diana -->
+            <div class="pie-diana" bind:clientHeight={altoPie}>
+              <p class="t-rotulo leyenda">
+                <span><i class="tenue"></i>Rondas anteriores</span>
+                <span
+                  ><svg class="cruz" viewBox="-6 -6 12 12" aria-hidden="true"
+                    ><path d="M-4 -4L4 4M4 -4L-4 4" class="fondo" /><path d="M-4 -4L4 4M4 -4L-4 4" /></svg
+                  >Centro del grupo</span
+                >
+              </p>
+              <p id="ayuda-diana" class="t-body-s aviso-diana" hidden={!verAyuda}>
+                <Icono nombre="info" /><span
+                  >Mantén presionado, ajusta con la lupa y suelta. Pellizca para acercar.</span
+                >
+              </p>
+            </div>
           </div>
         {:else}
           <Teclado deshabilitado={llena} alTocar={(puntaje, x) => anotar({ puntaje, x, pos: null })} />
@@ -322,7 +338,7 @@
       {#if sesion.registro.length}
         <Hoja registro={sesion.registro} alEditar={(i) => (editando = i)} />
       {:else}
-        <p class="t-body-s vacio">Todavía no hay rondas guardadas.</p>
+        <Vacio texto="Todavía no hay rondas guardadas. Cuando guardes una en Anotar, aparecerá aquí." />
       {/if}
 
       <Notas {sesion} alCambiar={() => estado.notas()} />
@@ -487,45 +503,69 @@
     flex-direction: column;
     gap: 16px;
   }
-  .vacio {
-    margin: 0;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  /* Lo que ocupa Anotar fuera de la diana o el teclado: barra 52 + marcador 80 + pestañas 48 + margen 12 + tira 50
-     + separación 16 + margen inferior 65 + 20 de main + navegación */
+  /* Lo que ocupa Anotar fuera de la diana o el teclado (medido en 412×915): barra 52 + marcador 90 + pestañas 48
+     + margen 12 + tira 50 + separación 16 + margen inferior 65 + 20 de main + navegación (+ franja de error) */
   .pagina {
     --resto: calc(
-      343px + var(--alto-nav) + var(--alto-franja) + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)
+      353px + var(--alto-nav) + var(--alto-franja) + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)
     );
     /* Teclas lo más altas posible (de 56 a 76 px) sin desplazar: 4 filas y 3 separaciones de 8 */
     --alto-tecla: clamp(56px, calc((100dvh - var(--resto) - 24px) / 4), 76px);
   }
-  /* La diana, lo más grande posible sin obligar a desplazar: resta además la leyenda (8 + 16) y, si está visible,
-     la ayuda (8 + 32) */
+  /* La diana, lo más grande posible sin obligar a desplazar: resta además el hueco (8) y el pie medido (leyenda y
+     ayuda; antes de medirlo, la leyenda sola). Mínimo 260, o 220 en pantallas bajas como 360×640. El pie va a todo
+     el ancho de la página: así no se parte de más en pantallas estrechas ni depende del tamaño de la diana. */
   .diana-wrap {
-    --ayuda: 0px;
+    --diana-min: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .diana-caja {
+    width: min(100%, max(var(--diana-min), calc(100dvh - var(--resto) - 8px - var(--pie, 24px))));
+  }
+  @media (max-height: 700px) {
+    .diana-wrap {
+      --diana-min: 220px;
+    }
+  }
+  .pie-diana {
+    align-self: stretch;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    align-self: center;
-    width: min(100%, max(260px, calc(100dvh - var(--resto) - 24px - var(--ayuda))));
-  }
-  .diana-wrap:has(#ayuda-diana:not([hidden])) {
-    --ayuda: 40px;
-  }
-  .ayuda {
-    margin: 0;
-    font-size: 12px;
-    line-height: 16px;
-    letter-spacing: 0.4px;
-    color: var(--md-sys-color-on-surface-variant);
   }
   .leyenda {
+    margin: 0;
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 4px 16px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  /* Ayuda en un aviso tonal con ⓘ, en dos líneas equilibradas */
+  .aviso-diana {
+    margin: 0;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 8px 12px;
+    border-radius: var(--shape-s);
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+    text-wrap: balance;
+  }
+  .aviso-diana[hidden] {
+    display: none;
+  }
+  .aviso-diana :global(svg) {
+    flex: none;
+    width: 20px;
+    height: 20px;
   }
   .leyenda span {
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -609,14 +649,35 @@
     font-size: 16px;
     font-weight: 600;
   }
-  /* Dónde va la próxima flecha */
+  /* Dónde va la próxima flecha: fondo tonal, no solo el borde, para verla a pleno sol (la tira sigue sin caja tonal) */
   .flecha.vacia.siguiente {
     border-color: var(--md-sys-color-primary);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font-weight: 700;
+  }
+  .flecha.vacia.pulso {
+    animation: pulso 400ms ease-out;
+  }
+  @keyframes pulso {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flecha.vacia.pulso {
+      animation-duration: 1ms;
+    }
   }
 
   /* Lo enfocado nunca queda debajo de la barra fija */
   :global(html:has(.acciones-fijas)) {
-    scroll-padding-bottom: calc(var(--alto-nav) + var(--alto-franja) + 96px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(
+      var(--alto-nav) + var(--alto-franja) + var(--alto-acciones) + 20px + env(safe-area-inset-bottom, 0px)
+    );
   }
   .acciones-fijas {
     position: fixed;
@@ -625,8 +686,7 @@
     bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom, 0px));
     z-index: 9;
     padding: 10px 16px;
-    background: var(--md-sys-color-surface);
-    border-top: 1px solid var(--md-sys-color-surface-container-highest);
+    background: var(--md-sys-color-surface-container-low);
   }
   .dentro {
     max-width: 568px;

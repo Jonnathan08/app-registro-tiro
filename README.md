@@ -67,7 +67,7 @@ npm run paletas   # regenera src/estilos/paletas.css (solo al cambiar una semill
 src/
   main.ts, App.svelte   arranque, navegación inferior y pantalla de error de almacenamiento
   pantallas/            una por destino: Configurar, Registro, Historial, Detalle, Estadisticas, Ajustes
-  componentes/          piezas reutilizables (Barra y Marcador: la franja oscura; Diana, Teclado, Hoja, Grafico, Dialogo…)
+  componentes/          piezas reutilizables (Barra y Marcador: la franja oscura; Diana, Teclado, Hoja, Grafico, Dialogo, Vacio…)
   lib/                  lógica sin interfaz, con pruebas *.test.ts al lado
     modelo.ts           tipos de datos, perfiles, validación, migración y cálculos
     progreso.ts         progreso del historial: grupos por distancia, diferencia y tendencia
@@ -80,6 +80,7 @@ src/
     mira.ts             marcas de mira: validación, fusión al importar y lógica de la perilla
     exportar.ts / importar.ts   CSV de ida y vuelta
     formato.ts, tema.ts formatos de número/fecha; tema: modo, contraste y paleta
+    transicion.ts       fundido entre destinos (View Transitions), directo sin soporte o con reducir movimiento
   estilos/              tema.css (Petróleo, generado por Material Theme Builder), paletas.css (las otras paletas,
                         generado), base.css (tokens del tablero y componentes) y fuentes.css
 scripts/

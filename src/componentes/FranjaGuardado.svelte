@@ -38,6 +38,11 @@
 {/if}
 
 <style>
+  /* La región va tras main, sin ancestro posicionado: anclada arriba y sin margen, para que no alargue la página */
+  p.oculto {
+    top: 0;
+    margin: 0;
+  }
   .franja-guardado {
     position: fixed;
     left: 0;

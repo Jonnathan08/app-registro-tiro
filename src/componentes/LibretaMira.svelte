@@ -7,6 +7,7 @@
   import EditarMarca from './EditarMarca.svelte';
   import Icono from './Icono.svelte';
   import ListaMarcas from './ListaMarcas.svelte';
+  import Vacio from './Vacio.svelte';
 
   // Libreta de marcas de mira en una hoja inferior; siempre abre en la lista. Desde Registro, con la marca de la
   // distancia de la sesión destacada arriba; desde Ajustes, sin ella.
@@ -121,12 +122,12 @@
 
     {#if otras.length}
       <ListaMarcas marcas={otras} alElegir={(d) => (vista = { tipo: 'editor', distancia: d, nueva: d })} />
+    {:else if destacada !== undefined}
+      <p class="t-body-s">No hay marcas de otras distancias.</p>
     {:else}
-      <p class="t-body-s">
-        {destacada !== undefined
-          ? 'No hay marcas de otras distancias.'
-          : 'Todavía no hay marcas. Guarda la elevación de tu mira para cada distancia y tenla a mano durante la sesión.'}
-      </p>
+      <Vacio
+        texto="Todavía no hay marcas. Guarda la elevación de tu mira para cada distancia y tenla a mano durante la sesión."
+      />
     {/if}
     <button
       type="button"

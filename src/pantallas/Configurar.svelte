@@ -63,7 +63,7 @@
 <Marcador {cifras} etiqueta="Formato de la sesión" />
 
 <div class="cuerpo">
-  <section class="grupo">
+  <section class="grupo seccion">
     <h2 class="sec">Perfil</h2>
     <Segmentado
       etiqueta="Perfil de sesión"
@@ -87,7 +87,7 @@
     </p>
   </section>
 
-  <section class="grupo">
+  <section class="grupo seccion">
     <h2 class="sec">Distancia</h2>
     <label class="caja-cifra" class:error={!distanciaValida}>
       <span class="texto">Distancia de tiro<span class="oculto"> en metros</span></span>
@@ -123,7 +123,7 @@
     </div>
   </section>
 
-  <section class="grupo">
+  <section class="grupo seccion">
     <h2 class="sec">Diana</h2>
     <Segmentado
       etiqueta="Tamaño de la diana"
@@ -134,7 +134,7 @@
   </section>
 
   {#if c.perfil === 'abierto'}
-    <section class="grupo">
+    <section class="grupo seccion">
       <h2 class="sec">Formato</h2>
       {#each FORMATO as campo (campo.clave)}
         <div class="contador">
@@ -173,8 +173,15 @@
   .cuerpo {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 18px 16px 0;
+    gap: 12px;
+    padding: 16px 16px 0;
+    /* Llena la pantalla bajo la barra (56) y el marcador (90) para que el pie quede al fondo con poco contenido;
+       el margen negativo anula los 20 que main reserva sobre la navegación */
+    min-height: calc(
+      100dvh - 146px - var(--alto-nav) - var(--alto-franja) - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    );
+    margin-bottom: -20px;
   }
   .grupo h2 {
     margin: 0;
@@ -211,8 +218,9 @@
   .pie {
     position: sticky;
     bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom, 0px));
-    padding: 12px 0 14px;
-    background: var(--md-sys-color-surface);
+    margin: auto -16px 0;
+    padding: 12px 16px 14px;
+    background: var(--md-sys-color-surface-container-low);
   }
   .ancho {
     width: 100%;

@@ -7,7 +7,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import Barra from '../componentes/Barra.svelte';
-  import Icono from '../componentes/Icono.svelte';
+  import Vacio from '../componentes/Vacio.svelte';
   import MapaCalor from '../componentes/MapaCalor.svelte';
   import Marcador, { type Cifra } from '../componentes/Marcador.svelte';
   import Medallas from '../componentes/Medallas.svelte';
@@ -171,14 +171,10 @@
 <Barra titulo="Estadísticas" subtitulo={grupos.length ? resumenFiltro : undefined} fija />
 
 {#if !grupos.length}
-  <div class="vacio">
-    <Icono nombre="estadisticas" clase="grande" />
-    <h2 class="sec">Todavía no hay estadísticas</h2>
-    <p class="t-body-s">
-      Cuando guardes tu primera sesión verás aquí tus récords, tu agrupación, cuántas flechas tiras cada semana y tus
-      medallas.
-    </p>
-  </div>
+  <Vacio
+    titulo="Todavía no hay estadísticas"
+    texto="Cuando guardes tu primera sesión verás aquí tus récords, tu agrupación, cuántas flechas tiras cada semana y tus medallas."
+  />
 {:else}
   <section class="tablero filtros" aria-label="Filtros">
     <div class="chips" role="group" aria-label="Periodo">
@@ -224,7 +220,7 @@
         {/if}
       </div>
     {:else}
-      <section aria-labelledby="t-records">
+      <section class="seccion" aria-labelledby="t-records">
         <h2 id="t-records" class="sec">Récords</h2>
         <dl class="records">
           {#each casillas as k (k.rotulo)}
@@ -254,7 +250,7 @@
         </dl>
       </section>
 
-      <section aria-labelledby="t-agrupacion">
+      <section class="seccion" aria-labelledby="t-agrupacion">
         <h2 id="t-agrupacion" class="sec">Agrupación</h2>
         {#if !puntos.length}
           <p class="t-body-s">
@@ -303,7 +299,7 @@
         {/if}
       </section>
 
-      <section aria-labelledby="t-zonas">
+      <section class="seccion" aria-labelledby="t-zonas">
         <h2 id="t-zonas" class="sec">Puntos por zona</h2>
         <ul class="zonas">
           {#each zonas as z (z.etiqueta)}
@@ -322,7 +318,7 @@
       </section>
     {/if}
 
-    <section aria-labelledby="t-semanas">
+    <section class="seccion" aria-labelledby="t-semanas">
       <h2 id="t-semanas" class="sec">Flechas por semana</h2>
       <div class="semanas" aria-hidden="true" style:height="{ALTO + 22}px">
         {#if promSemana !== null}
@@ -363,7 +359,7 @@
       </p>
     </section>
 
-    <section aria-labelledby="t-medallas">
+    <section class="seccion" aria-labelledby="t-medallas">
       <h2 id="t-medallas" class="sec" tabindex="-1" bind:this={tituloMedallas}>Medallas</h2>
       <p class="t-body-s">
         Con todo tu historial: los filtros de arriba no las cambian. Cuentan las sesiones guardadas.
@@ -374,25 +370,6 @@
 {/if}
 
 <style>
-  .vacio {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 8px;
-    padding: 48px 32px;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .vacio p,
-  .vacio h2 {
-    margin: 0;
-    max-width: 32ch;
-  }
-  .vacio :global(.grande) {
-    width: 48px;
-    height: 48px;
-    fill: currentColor;
-  }
   .filtros {
     background: var(--tablero-fondo);
     color: var(--tablero-texto);
@@ -406,8 +383,8 @@
   .cuerpo {
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    padding: 20px 16px 24px;
+    gap: 12px;
+    padding: 16px 16px 24px;
   }
   section {
     display: flex;
