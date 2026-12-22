@@ -46,10 +46,10 @@
     estado.marcar(f); // añade la flecha al instante (push síncrono); el guardado sigue aparte
     // Con la ronda llena no hay hueco siguiente que pulse
     pulso = llena ? null : sesion.enCurso.length;
-    if (sesion.enCurso.length > antes && llena && !libre) void rondaCompleta();
+    if (sesion.enCurso.length > antes && llena) void (libre ? focoAGuardar() : rondaCompleta());
   }
 
-  // ---- Ronda completa (solo rondas fijas): vibración doble, pulso de «Guardar ronda» y anuncio cortés. Sin Aviso:
+  // ---- Ronda completa (solo rondas fijas, decisión del usuario): vibración doble, pulso de «Guardar ronda» y anuncio cortés. Sin Aviso:
   // pisaría el «Deshacer» de guardar la ronda y taparía el pie de la diana. Solo al llenarla anotando, nunca al
   // reabrirla ni al volver de Hoja.
   let anuncio = $state('');
@@ -59,7 +59,11 @@
     vibrar([40, 60, 40]);
     pulsoGuardar = true;
     anuncio = `Ronda ${sesion.registro.length + 1} completa, ${sumaActual} puntos. Guárdala para seguir.`;
-    // Si el foco estaba en una tecla (queda deshabilitada) o en la diana (deja de ser interactiva), va a Guardar ronda
+    await focoAGuardar();
+  }
+  // Si el foco estaba en una tecla (queda deshabilitada) o en la diana (deja de ser interactiva), va a Guardar ronda.
+  // También en Libre al tope, sin más señales: mover el foco no es un aviso.
+  async function focoAGuardar() {
     const enAnotar = !!document.activeElement?.closest('#pag-anotar');
     await tick();
     if (enAnotar) botonGuardar?.focus();
@@ -142,6 +146,8 @@
 
   const completa = $derived(todasGuardadas(sesion));
   const llena = $derived(rondaLlena(sesion));
+  // Anuncio de ronda completa solo mientras siga llena: al volver de Hoja tras corregirla no queda un texto viejo
+  const anuncioVisible = $derived(llena ? anuncio : '');
   const anteriores = $derived(sesion.registro.flatMap((r) => r.flechas));
   const sumaActual = $derived(suma(sesion.enCurso));
   // La pestaña Hoja resume las rondas guardadas, como «Sesión» en el tablero
@@ -402,7 +408,7 @@
       >
     </div>
     <!-- Anuncio de ronda completa: siempre en el DOM durante Anotar; la barra fija ya es posicionada -->
-    <span class="oculto" role="status">{anuncio}</span>
+    <span class="oculto" role="status">{anuncioVisible}</span>
   </div>
 {/if}
 

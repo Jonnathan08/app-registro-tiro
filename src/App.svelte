@@ -49,9 +49,6 @@
     );
   }
 
-  // Atrás desde Historial, Estadísticas o Ajustes vuelve a Sesión; desde Sesión sale de la app. Es la capa del
-  // fondo, para que menús, diálogos y Detalle se cierren antes. Depende de un booleano y no de la pantalla:
-  // así no se vuelve a registrar (y a subir en la pila) al cambiar entre pestañas.
   // Pantalla encendida mientras haya una sesión en curso, en cualquier destino (decisión del usuario), si el ajuste
   // lo pide. Depende de booleanos: así no se vuelve a pedir con cada flecha.
   const haySesion = $derived(!!estado.activa);
@@ -59,6 +56,9 @@
     if (haySesion && preferencias.encendida) return mantenerEncendida();
   });
 
+  // Atrás desde Historial, Estadísticas o Ajustes vuelve a Sesión; desde Sesión sale de la app. Es la capa del
+  // fondo, para que menús, diálogos y Detalle se cierren antes. Depende de un booleano y no de la pantalla:
+  // así no se vuelve a registrar (y a subir en la pila) al cambiar entre pestañas.
   const fueraDeSesion = $derived(estado.pantalla !== 'sesion');
   $effect(() => {
     if (fueraDeSesion) return capa(volverASesion, { fondo: true });
