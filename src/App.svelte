@@ -173,7 +173,6 @@
     border-radius: inherit;
     background: var(--md-sys-color-primary);
     transform: scaleX(0);
-    transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
   }
   .recuadro :global(svg) {
     position: relative;
@@ -194,11 +193,13 @@
   .destino[aria-current='page'] .recuadro {
     color: var(--md-sys-color-on-primary);
   }
+  /* Solo se anima el que se activa: el que se deja desaparece al instante (encogiéndose bajo el ícono, destellaba) */
   .destino[aria-current='page'] .recuadro::before {
     transform: scaleX(1);
+    transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
   }
   @media (prefers-reduced-motion: reduce) {
-    .recuadro::before {
+    .destino[aria-current='page'] .recuadro::before {
       transition: none;
     }
   }
