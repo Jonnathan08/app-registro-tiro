@@ -656,13 +656,39 @@ html:has(.franja-guardado) {
   --alto-franja: var(--alto-franja-error);
 }
 
-/* Fundido entre destinos (lib/transicion): solo se captura main; la navegación, la franja y el aviso siguen vivos
-   (el recuadro de la navegación se anima por su cuenta). La capa de la transición deja pasar los toques. */
+/* Fundido entre destinos (lib/transicion): se funde main (pantalla). Los pseudoelementos de la transición se pintan
+   sobre todo, también sobre lo fijo: sin capa propia, la captura de main tapaba la navegación (se veían las filas de
+   debajo). Por eso lo fijo que persiste entre destinos —navegación, franja de error y aviso— lleva su propio nombre
+   (único), sin imagen vieja y con la nueva en vivo y sin animación: queda quieto encima y el recuadro de la
+   navegación se sigue animando. Lo fijo de cada pantalla (.acciones-fijas) se funde con ella. La capa de la
+   transición deja pasar los toques. */
 :root {
   view-transition-name: none;
 }
 main {
   view-transition-name: pantalla;
+}
+nav {
+  view-transition-name: navegacion;
+}
+.franja-guardado {
+  view-transition-name: franja;
+}
+.snack {
+  view-transition-name: aviso;
+}
+::view-transition-old(navegacion),
+::view-transition-old(franja),
+::view-transition-old(aviso) {
+  display: none;
+}
+::view-transition-group(navegacion),
+::view-transition-group(franja),
+::view-transition-group(aviso),
+::view-transition-new(navegacion),
+::view-transition-new(franja),
+::view-transition-new(aviso) {
+  animation: none;
 }
 ::view-transition {
   pointer-events: none;

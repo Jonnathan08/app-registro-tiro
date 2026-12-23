@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.12.1 — 2026-12-23
+
+- Corrección: la barra inferior parpadeaba al cambiar de pantalla (durante el fundido se veía el contenido de la pantalla por encima). También quedan quietos la franja de error y el aviso.
+
 ## 0.12.0 — 2026-12-22
 
 - La pantalla no se apaga mientras haya una sesión en curso, también si miras el Historial o las Estadísticas entre rondas. Se puede cambiar en Ajustes → Sesión («Encendida» o «Normal»); si el teléfono no lo permite, Ajustes lo dice.
