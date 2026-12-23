@@ -123,6 +123,7 @@ Navegación inferior fija de 76 px (`--alto-nav`) con 4 destinos, **Sesión**, *
 - Validar al sol en el Pixel 8 el arte de las medallas (Madera frente a Bronce a 32 px, «sin nivel» sobre superficie clara) y, con TalkBack, el foco al abrir la hoja y la lectura de las filas.
 - Validar en el Pixel 8, con Brave y dactilera, la perilla (vibración, arrastre circular a pleno sol) y la repetición de −/+.
 - Validar al sol en el Pixel 8 que el hueco siguiente (`primary-container`, contraste medio) no se confunde con una flecha anotada, y que las secciones tonales se distinguen en claro estándar. Si confunde: aclarar el fondo (p. ej. `color-mix` de `primary-container` al 40 % con `surface-container-lowest` y cifra `on-surface`) sin quitar el borde.
+- Historial: la tendencia puede quedarse en «Con dos o más sesiones a N m verás aquí…» habiendo sesiones (solo reproducido con la captura de página completa de Playwright, 0 de 100 navegando); ver pendientes de programación.
 - Validar en el Pixel 8 con Brave que la barra inferior no parpadea al cambiar de destino (mismo gesto del video del usuario).
 - Validar en el Pixel 8 con Brave el fundido entre destinos y la subida de la hoja.
 - Validar en el Pixel 8 con Brave (PWA) que `navigator.wakeLock` funciona y se recupera al volver a la app, qué pasa con el ahorro de batería, que la vibración doble se nota con el teléfono en el bolsillo o el soporte, y que TalkBack lee el anuncio de ronda completa y el foco en «Guardar ronda» sin duplicar.
@@ -147,4 +148,4 @@ Navegación inferior fija de 76 px (`--alto-nav`) con 4 destinos, **Sesión**, *
 - 2026-12-22 · feature/mejoras-campo (0.12.0) · pantalla encendida con ajuste, ronda completa (fijas) sin Aviso, entrada recordada; aprobado con cambios (anuncio solo con la ronda llena, foco en Libre al tope).
 - 2026-12-22 · feature/mejoras-campo (2.ª vuelta) · aprobado · anuncio solo mientras la ronda siga llena y foco a «Guardar ronda» en Libre al tope, sin más señales.
 - 2026-12-23 · fix/parpadeo-navegacion (0.12.1) · la barra inferior parpadeaba durante el fundido (vídeo del usuario en el Pixel 8): navegación, franja y aviso con capa propia viva sin fundido; el recuadro de la nav solo se anima al activarse; aprobado; pendiente validar en el Pixel 8.
-- 2026-12-23 · fix/avisos-svelte (0.12.2) · migración interna de sintaxis de Svelte, sin cambios visibles.
+- 2026-12-23 · fix/avisos-svelte (0.12.2) · migración de `class:` y `{@const}` sin cambios visibles (DOM y CSS idénticos en 4 configuraciones); aprobado.
