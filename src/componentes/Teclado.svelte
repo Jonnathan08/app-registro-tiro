@@ -29,7 +29,7 @@
   ];
 </script>
 
-<div class="teclado" class:compacto>
+<div class={['teclado', { compacto }]}>
   {#each TECLAS as k (k.t)}
     <button
       type="button"

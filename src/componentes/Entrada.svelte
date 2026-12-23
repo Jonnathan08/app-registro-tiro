@@ -135,7 +135,7 @@
     onpointercancel={() => (dedo = false)}
     onanimationend={(e) => e.target === e.currentTarget && terminar()}
   >
-    <svg viewBox="-40 -40 592 592" class:oculta={!estable}>
+    <svg viewBox="-40 -40 592 592" class={{ oculta: !estable }}>
       <!-- Un grupo por flecha para que la diana se sacuda en cada impacto -->
       <g class="acercar">
         <g class="golpe" style:--t="{FLECHAS[0].impacto}ms">
@@ -169,8 +169,7 @@
           cx={f.x}
           cy={f.y}
           r="12"
-          class="impacto"
-          class:acierto={f.impacto === ACIERTO}
+          class={['impacto', { acierto: f.impacto === ACIERTO }]}
           style:--t="{f.impacto}ms"
         />
         <g transform="translate({f.x} {f.y}) rotate({f.angulo})">

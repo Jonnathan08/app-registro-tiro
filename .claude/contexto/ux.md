@@ -1,7 +1,7 @@
 # Contexto UX — app de registro de tiro
 
 Memoria del agente `experto-ux`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-12-23 (versión 0.12.1).
+Última revisión: 2026-12-23 (versión 0.12.2).
 
 ## Usuario y uso
 
@@ -147,3 +147,4 @@ Navegación inferior fija de 76 px (`--alto-nav`) con 4 destinos, **Sesión**, *
 - 2026-12-22 · feature/mejoras-campo (0.12.0) · pantalla encendida con ajuste, ronda completa (fijas) sin Aviso, entrada recordada; aprobado con cambios (anuncio solo con la ronda llena, foco en Libre al tope).
 - 2026-12-22 · feature/mejoras-campo (2.ª vuelta) · aprobado · anuncio solo mientras la ronda siga llena y foco a «Guardar ronda» en Libre al tope, sin más señales.
 - 2026-12-23 · fix/parpadeo-navegacion (0.12.1) · la barra inferior parpadeaba durante el fundido (vídeo del usuario en el Pixel 8): navegación, franja y aviso con capa propia viva sin fundido; el recuadro de la nav solo se anima al activarse; aprobado; pendiente validar en el Pixel 8.
+- 2026-12-23 · fix/avisos-svelte (0.12.2) · migración interna de sintaxis de Svelte, sin cambios visibles.

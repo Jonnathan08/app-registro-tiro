@@ -84,7 +84,9 @@
       {/each}
     {/if}
     {#if centro}
-      {@const d = `M${centro.x - c} ${-centro.y - c}L${centro.x + c} ${-centro.y + c}M${centro.x + c} ${-centro.y - c}L${centro.x - c} ${-centro.y + c}`}
+      {const d = $derived(
+        `M${centro.x - c} ${-centro.y - c}L${centro.x + c} ${-centro.y + c}M${centro.x + c} ${-centro.y - c}L${centro.x - c} ${-centro.y + c}`,
+      )}
       <path class="centro" {d} stroke={TINTA} stroke-width="0.03" />
       <path class="centro" {d} stroke="#fff" stroke-width="0.014" />
     {/if}

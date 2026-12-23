@@ -55,8 +55,7 @@
     {#each valores as v, i (i)}
       <button
         type="button"
-        class="barra"
-        class:activa={i === seleccionado}
+        class={['barra', { activa: i === seleccionado }]}
         aria-pressed={i === seleccionado}
         aria-label={nombrePunto(i)}
         disabled={!alElegir}

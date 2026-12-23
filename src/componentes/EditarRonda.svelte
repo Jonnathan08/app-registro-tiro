@@ -59,9 +59,7 @@
         role="radio"
         aria-checked={i === sel}
         aria-label="Flecha {i + 1}: {etiqueta(f)}"
-        class="flecha estado z-{zona(f.puntaje)}"
-        class:sel={i === sel}
-        class:corregida={f.corregida}
+        class={['flecha', 'estado', `z-${zona(f.puntaje)}`, { sel: i === sel, corregida: f.corregida }]}
         onclick={() => (sel = i)}>{etiqueta(f)}<small>{i + 1}</small></button
       >
     {/each}

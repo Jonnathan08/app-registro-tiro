@@ -44,8 +44,7 @@
         {#each filas as f (f.n)}
           <!-- La fila entera se puede tocar; el botón de la primera celda da el acceso por teclado y lector de pantalla -->
           <tr
-            class:elegible={alSeleccionar}
-            class:activa={seleccionada === f.n - 1}
+            class={{ elegible: alSeleccionar, activa: seleccionada === f.n - 1 }}
             onclick={alSeleccionar ? () => elegir(f.n - 1) : undefined}
           >
             <td>
@@ -66,7 +65,7 @@
             </td>
             <td
               ><span class="mini"
-                >{#each f.flechas as fl, j (j)}<span class="z-{zona(fl.puntaje)}" class:corregida={fl.corregida}
+                >{#each f.flechas as fl, j (j)}<span class={[`z-${zona(fl.puntaje)}`, { corregida: fl.corregida }]}
                     >{etiqueta(fl)}</span
                   >{/each}</span
               ></td

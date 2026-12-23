@@ -89,7 +89,7 @@
 
   <section class="grupo seccion">
     <h2 class="sec">Distancia</h2>
-    <label class="caja-cifra" class:error={!distanciaValida}>
+    <label class={['caja-cifra', { error: !distanciaValida }]}>
       <span class="texto">Distancia de tiro<span class="oculto"> en metros</span></span>
       <input
         id="distancia"

@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.12.2 — 2026-12-23
+
+- Mantenimiento: sintaxis de Svelte al día; sin cambios visibles.
+
 ## 0.12.1 — 2026-12-23
 
 - Corrección: la barra inferior parpadeaba al cambiar de pantalla (durante el fundido se veía el contenido de la pantalla por encima). También quedan quietos la franja de error y el aviso.

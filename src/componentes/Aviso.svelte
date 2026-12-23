@@ -49,7 +49,7 @@
   }
 </script>
 
-<div class="snack" class:visible>
+<div class={['snack', { visible }]}>
   <span class="mensaje" role="status" aria-live="polite">{texto}</span>
   <!-- Fuera de la región viva para que no se lea con el texto; solo existe mientras el aviso se ve -->
   {#if visible && estado.aviso?.accion}

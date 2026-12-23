@@ -242,9 +242,7 @@
   <svg
     bind:this={svg}
     viewBox={caja}
-    class="diana"
-    class:tactil={conZoom || interactiva}
-    class:interactiva
+    class={['diana', { tactil: conZoom || interactiva, interactiva }]}
     role={interactiva ? 'application' : 'img'}
     aria-label={interactiva
       ? `Diana de ${dianaCm} cm. Mantén presionado, ajusta y suelta para marcar una flecha. Pellizca con dos dedos para acercar.`
@@ -269,8 +267,10 @@
       {/key}
     {/if}
     {#if centro}
-      {@const c = tamMarca * 0.9}
-      {@const d = `M${centro.x - c} ${-centro.y - c}L${centro.x + c} ${-centro.y + c}M${centro.x + c} ${-centro.y - c}L${centro.x - c} ${-centro.y + c}`}
+      {const c = $derived(tamMarca * 0.9)}
+      {const d = $derived(
+        `M${centro.x - c} ${-centro.y - c}L${centro.x + c} ${-centro.y + c}M${centro.x + c} ${-centro.y - c}L${centro.x - c} ${-centro.y + c}`,
+      )}
       <!-- ✕ blanca con borde oscuro: se ve sobre cualquier anillo -->
       <path class="centro" {d} stroke={TINTA} stroke-width={tamMarca * 0.6} />
       <path class="centro" {d} stroke="#fff" stroke-width={tamMarca * 0.3} />

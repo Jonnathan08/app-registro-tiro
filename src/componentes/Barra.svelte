@@ -32,7 +32,7 @@
   } = $props();
 </script>
 
-<header class="barra tablero {variante}" class:fija class:con-inicio={!!inicio} class:con-fin={!!fin}>
+<header class={['barra', 'tablero', variante, { fija, 'con-inicio': inicio, 'con-fin': fin }]}>
   {@render inicio?.()}
   <div class="titulo">
     <h1 class={variante === 'contexto' ? 't-contexto' : subtitulo ? 't-titulo-tablero chico' : 't-titulo-tablero'}>
