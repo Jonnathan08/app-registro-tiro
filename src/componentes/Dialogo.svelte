@@ -46,8 +46,7 @@
     <button type="button" class="btn texto estado" onclick={() => (abierto = false)}>Cancelar</button>
     <button
       type="button"
-      class="btn lleno estado"
-      class:peligro
+      class={['btn', 'lleno', 'estado', { peligro }]}
       onclick={() => {
         abierto = false;
         alConfirmar();

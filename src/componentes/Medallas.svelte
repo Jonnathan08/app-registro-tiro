@@ -65,7 +65,7 @@
         <span class="arte" aria-hidden="true">
           <Medalla id={e.medalla.id} nivel={e.nivel} />
           <span class="puntos">
-            {#each { length: MAX }, i (i)}<i class:lleno={i < e.nivel}></i>{/each}
+            {#each { length: MAX }, i (i)}<i class={{ lleno: i < e.nivel }}></i>{/each}
           </span>
         </span>
         <span class="texto">
@@ -76,7 +76,7 @@
             ></span
           >
           {#if !esDistancia(e)}
-            <span class="pista" class:max={e.siguiente === null} aria-hidden="true"
+            <span class={['pista', { max: e.siguiente === null }]} aria-hidden="true"
               >{#if e.fraccion > 0}<span class="relleno" style:width="max(6px, {e.fraccion * 100}%)"></span>{/if}</span
             >
           {/if}
@@ -105,7 +105,7 @@
 </ul>
 
 {#if elegida}
-  {@const e = elegida}
+  {const e = $derived(elegida)}
   <dialog bind:this={dlg} class="hoja-inferior" aria-labelledby="t-medalla" onclose={alCerrar} onclick={tocarFondo}>
     <div class="cabeza">
       <span aria-hidden="true"><Medalla id={e.medalla.id} nivel={e.nivel} tam={96} /></span>
@@ -119,7 +119,7 @@
     </div>
     <ol class="escalera">
       {#each e.medalla.umbrales as u, i (i)}
-        <li class:actual={i === e.nivel - 1}>
+        <li class={{ actual: i === e.nivel - 1 }}>
           <span aria-hidden="true"><Medalla id={e.medalla.id} nivel={i + 1} tam={32} /></span>
           <span class="paso">
             <span class="t-title-m">{nombreNivel(i + 1)}</span>

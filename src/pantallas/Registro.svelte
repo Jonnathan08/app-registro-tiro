@@ -278,8 +278,7 @@
 <!-- Deslizar de lado cambia de página (salvo sobre la diana, que usa los gestos para marcar). Es un atajo: las pestañas son la vía accesible. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class="cuerpo"
-  class:con-acciones={pagina === 'anotar' && !completa}
+  class={['cuerpo', { 'con-acciones': pagina === 'anotar' && !completa }]}
   ontouchstart={inicioDeslizar}
   ontouchend={finDeslizar}
   ontouchcancel={() => (deslizar = null)}
@@ -289,18 +288,17 @@
       {#if !completa}
         <section class="tira" aria-label="Ronda actual, {sumaActual} puntos">
           <div
-            class="flechas num"
-            class:libre
-            class:desplazada
+            class={['flechas', 'num', { libre, desplazada }]}
             bind:this={tira}
             onscroll={() => (desplazada = !!tira && tira.scrollLeft > 0)}
             style:--cols={libre ? 6 : Math.min(sesion.flechasPorRonda, 6)}
           >
             {#each { length: huecos } as _, i (i)}
-              {@const f = sesion.enCurso[i]}
+              {const f = $derived(sesion.enCurso[i])}
               {#if f}
-                <span class="flecha z-{zona(f.puntaje)}" class:pop={i === nueva} onanimationend={() => (nueva = null)}
-                  >{etiqueta(f)}</span
+                <span
+                  class={['flecha', `z-${zona(f.puntaje)}`, { pop: i === nueva }]}
+                  onanimationend={() => (nueva = null)}>{etiqueta(f)}</span
                 >
               {:else}
                 <!-- Los huecos numerados no se leen: se confundirían con puntajes -->

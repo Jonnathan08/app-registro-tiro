@@ -70,7 +70,7 @@
   }}
 >
   {#if vista.tipo === 'editor'}
-    {@const v = vista}
+    {const v = $derived(vista)}
     {#key v.distancia ?? `nueva-${v.nueva}`}
       <EditarMarca
         marca={v.distancia === null ? undefined : marcaDe(estado.marcas, v.distancia)}

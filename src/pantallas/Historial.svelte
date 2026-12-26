@@ -108,8 +108,7 @@
           <polyline class="linea" points={puntos.map((p) => `${p.x},${p.y}`).join(' ')} />
           {#each puntos as p, i (i)}
             <circle
-              class="punto"
-              class:activo={punto === null ? i === puntos.length - 1 : i === punto}
+              class={['punto', { activo: punto === null ? i === puntos.length - 1 : i === punto }]}
               cx={p.x}
               cy={p.y}
               r={(punto === null ? i === puntos.length - 1 : i === punto) ? 6 : 4}
@@ -169,7 +168,7 @@
       <h2 class="mes">{m.texto}</h2>
       <ul class="lista">
         {#each m.sesiones as s (s.id)}
-          {@const r = resumen(s)}
+          {const r = $derived(resumen(s))}
           <li>
             <button type="button" class="item estado" data-sesion={s.id} onclick={() => abrir(s)}>
               <span class="total">{r.total}<span class="oculto"> puntos</span></span>

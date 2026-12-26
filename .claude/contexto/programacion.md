@@ -1,7 +1,7 @@
 # Contexto de programación — app de registro de tiro
 
 Memoria del agente `experto-programador`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-12-23 (versión 0.12.1).
+Última revisión: 2026-12-23 (versión 0.12.2).
 
 ## Pila
 
@@ -9,7 +9,7 @@ Memoria del agente `experto-programador`. Se actualiza en la misma rama que el c
 - Dependencias de ejecución: **`idb`** (IndexedDB) y **`@fontsource/barlow-condensed`** 5.3.1 (fuente OFL: solo el subconjunto latin, pesos 600 y 700, woff2). Todo lo demás es de desarrollo.
 - La fuente se carga con `@font-face` propio en `src/estilos/fuentes.css` (Vite resuelve `url('@fontsource/…')`) y el precache incluye `woff2` (`globPatterns`).
 - **`@material/material-color-utilities` 0.3.0**, solo de desarrollo, la usa únicamente `scripts/generar-paletas.mjs` (la 0.4.0 no carga en Node: importaciones relativas sin extensión).
-- Pruebas con **Vitest** (`src/**/*.test.ts`, con `css: true` para poder leer los `.css` con `?raw`); tipos con `svelte-check`; **Prettier** (comillas simples, ancho 120, plugin Svelte) y **ESLint** (recomendado JS + TS + Svelte; `_` marca variables sin uso).
+- Pruebas con **Vitest** (`src/**/*.test.ts`, con `css: true` para poder leer los `.css` con `?raw`); tipos con `svelte-check --fail-on-warnings` (cualquier aviso, también de accesibilidad o CSS sin usar, hace fallar `check` y el CI); **Prettier** (comillas simples, ancho 120, plugin Svelte) y **ESLint** (recomendado JS + TS + Svelte; `_` marca variables sin uso).
 - Node 24 vía nvm: `. ~/.nvm/nvm.sh && nvm use` (lee `.nvmrc`). En el contenedor de la nube no hay `~/.nvm`: `export PATH=/opt/node24/bin:$PATH`.
 - Publicada en GitHub Pages con `base: '/app-registro-tiro/'`.
 
@@ -107,6 +107,8 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 
 ## Convenciones
 
+- Clases condicionales con `class={['base', { activa: cond }]}` (u objeto si no hay base), nunca `class:`; derivados de plantilla con `{const x = $derived(…)}`, nunca `{@const}` (obsoletos en Svelte 5.63).
+- Nunca un `bind:clientWidth`/`clientHeight` dentro de un `{#if}` cuya condición dependa de esa medida: si da 0, no se vuelve a medir.
 - Código, nombres, comentarios, commits y textos de la interfaz **en español** (sin tildes en identificadores).
 - Comentarios breves que explican el porqué; JSDoc `/** */` en funciones exportadas de `lib/` cuando no son obvias.
 - Un solo `estado.avisar(texto, accion?, duracion?)` por acción: varios mensajes se combinan en un texto (dos seguidos se pisan). Duración por defecto 3 s, 5 s con acción; 8 s al terminar con nivel nuevo de medalla.
@@ -229,8 +231,7 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - Paquete JS en 68,49 kB gzip (0.12.0, +0,99 kB por las mejoras para el campo; +0,75 kB por el paquete visual en 0.11.0; +5,3 kB por el arte de las medallas en 0.9.0, +2,7 kB por la subida de
   Svelte 5.63 / Vite 8.4 en 0.9.1 y +1,2 kB por proteger los datos en 0.10.0): lo siguiente es cargar Estadísticas (que incluye Medalla y Medallas) con
   `import()`, en un cambio aparte.
-- svelte-check (Svelte 5.63) da 37 avisos de obsoleto: 27 de `class:` (migrar a `class={{ … }}` / `clsx`) y 10 de
-  `{@const}` en runes (pasar a `$derived` o snippets). No son errores; migrar en un cambio aparte que revise también UX.
+- Historial: `ancho` se mide con `bind:clientWidth` **dentro** de `{#if puntos}`. Si alguna medida da 0, `puntosTendencia` devuelve null, el elemento desaparece y ya no se vuelve a medir: queda «Con dos o más sesiones…» hasta salir de la pantalla. Reproducido en 0.12.1 y 0.12.2 solo con la captura de página completa de Playwright (cambia el tamaño de la ventana), 0 de 100 navegando. Ciclo `ancho` → `puntos` → `{#if}` → medida, desde 0.11.0. Arreglo (cambio aparte): condicionar el contenedor a `promedios.length >= 2` y dejar solo el SVG dentro de `{#if puntos}`; comprobar que `.tendencia` conserva su alto.
 - El gráfico de semanas de Estadísticas es propio (no usa Grafico): si aparece otro gráfico de barras desde cero,
   valorar unificarlos.
 - La cabecera de `tema.css` cita `docs/material-theme.zip`, que no existe en el repositorio.
@@ -263,3 +264,4 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - 2026-12-22 · feature/mejoras-campo · aprobado con cambios · pantalla encendida con Wake Lock desde App mientras haya sesión (ajuste en Ajustes, fallos solo ahí), «Ronda completa» en rondas fijas con vibración, latido y anuncio sin Aviso, diana o teclado recordados en `registro-tiro:preferencias`; +0,99 kB gzip (0.12.0).
 - 2026-12-22 · feature/mejoras-campo (2.ª vuelta) · aprobado · `anuncioVisible` derivado de `llena` y `focoAGuardar()` en Libre al tope (sin vibrar ni anunciar) (0.12.0).
 - 2026-12-23 · fix/parpadeo-navegacion · aprobado · nav, franja y aviso con `view-transition-name` propio (old oculto, new y grupo sin animación): la captura de main los tapaba durante el fundido; comprobado a 1/20 en claro y oscuro, 0 transiciones saltadas (0.12.1).
+- 2026-12-23 · fix/avisos-svelte · aprobado · migrados los 37 avisos de obsoleto (27 `class:`, 10 `{@const}`) y `check` con `--fail-on-warnings`; CSS compilado idéntico y DOM idéntico (clases con hash, atributos y textos) a main en 64 estados × 4 configuraciones y 14 con medallas en Oro (0.12.2).

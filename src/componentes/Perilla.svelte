@@ -142,8 +142,7 @@
     oncontextmenu={(e) => e.preventDefault()}><Icono nombre="menos" /></button
   >
   <svg
-    class="perilla"
-    class:girando
+    class={['perilla', { girando }]}
     viewBox="-100 -100 200 200"
     role="slider"
     tabindex="0"

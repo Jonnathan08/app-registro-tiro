@@ -30,15 +30,15 @@
 </script>
 
 <div class="tablero marcador" role={etiqueta ? 'group' : undefined} aria-label={etiqueta}>
-  <dl style:grid-template-columns={columnas} class:con-nota={!!cifras[0]?.nota}>
+  <dl style:grid-template-columns={columnas} class={{ 'con-nota': cifras[0]?.nota }}>
     {#each cifras as c (c.rotulo)}
-      {@const largo = String(c.valor).length >= 4}
-      <div class="celda" class:abajo={c.tamano === 'l'}>
+      {const largo = $derived(String(c.valor).length >= 4)}
+      <div class={['celda', { abajo: c.tamano === 'l' }]}>
         <dt class="t-rotulo">
           {#if c.rotuloLeido}<span aria-hidden="true">{c.rotulo}</span><span class="oculto">{c.rotuloLeido}</span
             >{:else}{c.rotulo}{/if}
         </dt>
-        <dd class={c.tamano === 'l' ? 't-cifra-l' : 't-cifra-xl'} class:acento={c.acento} class:largo>
+        <dd class={[c.tamano === 'l' ? 't-cifra-l' : 't-cifra-xl', { acento: c.acento, largo }]}>
           <span aria-hidden={c.leido ? 'true' : undefined}
             >{c.valor}{#if c.sufijo}<small aria-hidden={c.sufijoLeido ? 'true' : undefined}>{c.sufijo}</small
               >{/if}</span

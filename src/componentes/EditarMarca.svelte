@@ -103,7 +103,7 @@
   >
 </div>
 
-<label class="caja-cifra" class:error={!distanciaValida || repetida}>
+<label class={['caja-cifra', { error: !distanciaValida || repetida }]}>
   <span class="texto">Distancia<span class="oculto"> en metros</span></span>
   <input
     type="number"
@@ -135,8 +135,7 @@
   <label for="{id}-elev" class="t-rotulo">Elevación</label>
   <input
     id="{id}-elev"
-    class="valor"
-    class:error={!elevacionValida}
+    class={['valor', { error: !elevacionValida }]}
     type="text"
     inputmode="decimal"
     autocomplete="off"

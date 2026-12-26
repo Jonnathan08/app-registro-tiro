@@ -230,7 +230,7 @@
                   >{:else}{k.rotulo}{/if}
               </dt>
               {#if k.marca}
-                {@const x = k.marca}
+                {const x = $derived(k.marca)}
                 <dd class="t-cifra-l valor">
                   {x.valor}{#if x.maximo}<span class="de" aria-hidden="true">/{x.maximo}</span><span class="oculto">
                       de {x.maximo}</span
@@ -303,7 +303,7 @@
         <h2 id="t-zonas" class="sec">Puntos por zona</h2>
         <ul class="zonas">
           {#each zonas as z (z.etiqueta)}
-            {@const p = porcentaje(t.flechas ? z.n / t.flechas : 0)}
+            {const p = $derived(porcentaje(t.flechas ? z.n / t.flechas : 0))}
             <li>
               <span class="ficha z-{z.zona}" aria-hidden="true">{z.etiqueta}</span>
               <span class="pista" aria-hidden="true"
@@ -329,8 +329,7 @@
         {#each semanas as w, i (w.inicio.getTime())}
           <div class="col">
             <span
-              class="b"
-              class:actual={i === semanas.length - 1}
+              class={['b', { actual: i === semanas.length - 1 }]}
               style:height="{w.flechas ? Math.max(2, (w.flechas / maxSemana) * ALTO) : 0}px"
             ></span>
             <span class="et"

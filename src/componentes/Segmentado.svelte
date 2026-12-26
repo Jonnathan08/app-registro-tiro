@@ -16,7 +16,7 @@
   } = $props();
 </script>
 
-<div class="seg" class:cuadricula={columnas} style:--columnas={columnas} role="group" aria-label={etiqueta}>
+<div class={['seg', { cuadricula: columnas }]} style:--columnas={columnas} role="group" aria-label={etiqueta}>
   {#each opciones as o (o.valor)}
     <button
       type="button"
