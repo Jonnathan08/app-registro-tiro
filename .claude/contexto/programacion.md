@@ -1,7 +1,7 @@
 # Contexto de programación — app de registro de tiro
 
 Memoria del agente `experto-programador`. Se actualiza en la misma rama que el cambio que la vuelve falsa.
-Última revisión: 2026-12-23 (versión 0.12.2).
+Última revisión: 2026-12-26 (versión 0.12.3).
 
 ## Pila
 
@@ -231,7 +231,6 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - Paquete JS en 68,49 kB gzip (0.12.0, +0,99 kB por las mejoras para el campo; +0,75 kB por el paquete visual en 0.11.0; +5,3 kB por el arte de las medallas en 0.9.0, +2,7 kB por la subida de
   Svelte 5.63 / Vite 8.4 en 0.9.1 y +1,2 kB por proteger los datos en 0.10.0): lo siguiente es cargar Estadísticas (que incluye Medalla y Medallas) con
   `import()`, en un cambio aparte.
-- Historial: `ancho` se mide con `bind:clientWidth` **dentro** de `{#if puntos}`. Si alguna medida da 0, `puntosTendencia` devuelve null, el elemento desaparece y ya no se vuelve a medir: queda «Con dos o más sesiones…» hasta salir de la pantalla. Reproducido en 0.12.1 y 0.12.2 solo con la captura de página completa de Playwright (cambia el tamaño de la ventana), 0 de 100 navegando. Ciclo `ancho` → `puntos` → `{#if}` → medida, desde 0.11.0. Arreglo (cambio aparte): condicionar el contenedor a `promedios.length >= 2` y dejar solo el SVG dentro de `{#if puntos}`; comprobar que `.tendencia` conserva su alto.
 - El gráfico de semanas de Estadísticas es propio (no usa Grafico): si aparece otro gráfico de barras desde cero,
   valorar unificarlos.
 - La cabecera de `tema.css` cita `docs/material-theme.zip`, que no existe en el repositorio.
@@ -265,3 +264,4 @@ Flujo de datos: las pantallas leen `estado` y llaman a sus acciones; las accione
 - 2026-12-22 · feature/mejoras-campo (2.ª vuelta) · aprobado · `anuncioVisible` derivado de `llena` y `focoAGuardar()` en Libre al tope (sin vibrar ni anunciar) (0.12.0).
 - 2026-12-23 · fix/parpadeo-navegacion · aprobado · nav, franja y aviso con `view-transition-name` propio (old oculto, new y grupo sin animación): la captura de main los tapaba durante el fundido; comprobado a 1/20 en claro y oscuro, 0 transiciones saltadas (0.12.1).
 - 2026-12-23 · fix/avisos-svelte · aprobado · migrados los 37 avisos de obsoleto (27 `class:`, 10 `{@const}`) y `check` con `--fail-on-warnings`; CSS compilado idéntico y DOM idéntico (clases con hash, atributos y textos) a main en 64 estados × 4 configuraciones y 14 con medallas en Oro (0.12.2).
+- 2026-12-26 · fix/tendencia-historial · aprobado · ciclo `ancho` → `puntos` → `{#if}` → `bind:clientWidth` (desde 0.11.0): el contenedor depende de `promedios.length >= 2` y solo el SVG de `puntos`. Se reproduce ocultando `.progreso` con `display: none` y volviéndola a mostrar (0.12.3).
