@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.12.3 — 2026-12-26
+
+- Corrección: la gráfica de tendencia del Historial podía desaparecer y pedir «dos o más sesiones» aunque las hubiera.
+
 ## 0.12.2 — 2026-12-23
 
 - Mantenimiento: sintaxis de Svelte al día; sin cambios visibles.

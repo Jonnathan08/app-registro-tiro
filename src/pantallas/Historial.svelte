@@ -96,45 +96,48 @@
         >
       {/if}
     </div>
-    {#if puntos}
-      <div class="tendencia" bind:clientWidth={ancho}>
-        <svg
-          width={ancho}
-          height={ALTO}
-          role="group"
-          aria-label="Promedio por flecha de las últimas {serie.length} sesiones a {grupo.texto}"
-        >
-          <line class="base" x1="0" x2={ancho} y1={ALTO - 2} y2={ALTO - 2} />
-          <polyline class="linea" points={puntos.map((p) => `${p.x},${p.y}`).join(' ')} />
-          {#each puntos as p, i (i)}
-            <circle
-              class={['punto', { activo: punto === null ? i === puntos.length - 1 : i === punto }]}
-              cx={p.x}
-              cy={p.y}
-              r={(punto === null ? i === puntos.length - 1 : i === punto) ? 6 : 4}
-            />
-          {/each}
-          {#each puntos as p, i (i)}
-            <rect
-              class="toque"
-              x={p.x - franja / 2}
-              y="0"
-              width={franja}
-              height={ALTO}
-              role="button"
-              tabindex="0"
-              aria-pressed={i === punto}
-              aria-label="{fechaLista(serie[i].s.fecha)}: {dosDecimales(serie[i].r.promedio)} por flecha"
-              onclick={() => elegir(i)}
-              onkeydown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  elegir(i);
-                }
-              }}
-            />
-          {/each}
-        </svg>
+    {#if promedios.length >= 2}
+      <!-- Se mide siempre: si dependiera de puntos, un ancho 0 la quitaría y no se volvería a medir -->
+      <div class="tendencia" bind:clientWidth={ancho} style:min-height="{ALTO}px">
+        {#if puntos}
+          <svg
+            width={ancho}
+            height={ALTO}
+            role="group"
+            aria-label="Promedio por flecha de las últimas {serie.length} sesiones a {grupo.texto}"
+          >
+            <line class="base" x1="0" x2={ancho} y1={ALTO - 2} y2={ALTO - 2} />
+            <polyline class="linea" points={puntos.map((p) => `${p.x},${p.y}`).join(' ')} />
+            {#each puntos as p, i (i)}
+              <circle
+                class={['punto', { activo: punto === null ? i === puntos.length - 1 : i === punto }]}
+                cx={p.x}
+                cy={p.y}
+                r={(punto === null ? i === puntos.length - 1 : i === punto) ? 6 : 4}
+              />
+            {/each}
+            {#each puntos as p, i (i)}
+              <rect
+                class="toque"
+                x={p.x - franja / 2}
+                y="0"
+                width={franja}
+                height={ALTO}
+                role="button"
+                tabindex="0"
+                aria-pressed={i === punto}
+                aria-label="{fechaLista(serie[i].s.fecha)}: {dosDecimales(serie[i].r.promedio)} por flecha"
+                onclick={() => elegir(i)}
+                onkeydown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    elegir(i);
+                  }
+                }}
+              />
+            {/each}
+          </svg>
+        {/if}
       </div>
       {#if sesionPunto}
         <button type="button" class="lectura estado" onclick={() => abrir(sesionPunto.s)}>
